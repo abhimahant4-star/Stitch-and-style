@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  --color-burgundy-50: #fbf3f4;
+  --color-burgundy-100: #f5e1e5;
+  --color-burgundy-200: #e9bfc8;
+  --color-burgundy-300: #d593a2;
+  --color-burgundy-400: #b85f76;
+  --color-burgundy-500: #9a3a54;
+  --color-burgundy-600: #822a43;
+  --color-burgundy-700: #6b1f36;
+  --color-burgundy-800: #561a2c;
+  --color-burgundy-900: #3f1320;
+  --color-burgundy-950: #260a12;
+
+  --color-gold-50: #fbf7ef;
+  --color-gold-100: #f4ead6;
+  --color-gold-200: #e9d6b0;
+  --color-gold-300: #dbbe88;
+  --color-gold-400: #c9a66a;
+  --color-gold-500: #b48c4f;
+  --color-gold-600: #957140;
+  --color-gold-700: #765735;
+
+  --color-ivory-50: #fffdf9;
+  --color-ivory-100: #faf6ef;
+  --color-ivory-200: #f3ebdf;
+  --color-ivory-300: #e9dcca;
+
+  --color-charcoal-500: #5b5456;
+  --color-charcoal-700: #383234;
+  --color-charcoal-900: #1e1a1b;
+
+  --color-rose-100: #f6e7e6;
+  --color-rose-200: #ecd0cf;
+  --color-rose-300: #ddb0b0;
+  --color-rose-400: #c98f91;
+  --color-rose-500: #b27275;
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ivory-100 text-charcoal-900 font-sans antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-serif tracking-tight;
+  }
+  ::selection {
+    @apply bg-burgundy-700 text-ivory-50;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-400;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .container-lux {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+  .eyebrow {
+    @apply text-[0.7rem] font-medium uppercase tracking-[0.35em] text-gold-500;
+  }
+  .gold-rule {
+    @apply h-px w-16 bg-gradient-to-r from-gold-400 to-transparent;
+  }
+  .card-lux {
+    @apply rounded-2xl border border-ivory-300/70 bg-ivory-50 shadow-[0_1px_0_rgba(0,0,0,0.02),0_12px_40px_-24px_rgba(63,19,32,0.25)];
+  }
+}
+
+/* Printing: only the element marked .print-area is printed */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: white !important; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none !important; border: none !important; }
+  .no-print { display: none !important; }
+}
+
+/* Custom cursor (enabled from JS only for fine pointers without reduced-motion) */
+html.cursor-custom,
+html.cursor-custom body,
+html.cursor-custom a,
+html.cursor-custom button,
+html.cursor-custom [role="button"],
+html.cursor-custom label {
+  cursor: none;
+}
+html.cursor-custom input,
+html.cursor-custom textarea,
+html.cursor-custom select {
+  cursor: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Ambient backdrop for light sections ---------- */
+.ambient-glow {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.ambient-glow-1 {
+  width: 46rem; height: 46rem; left: -12rem; top: -8rem;
+  background: radial-gradient(circle, rgba(219, 190, 136, 0.32), transparent 65%);
+  animation: ambient-drift-a 26s ease-in-out infinite alternate;
+}
+.ambient-glow-2 {
+  width: 40rem; height: 40rem; right: -10rem; top: 30%;
+  background: radial-gradient(circle, rgba(221, 176, 176, 0.3), transparent 65%);
+  animation: ambient-drift-b 32s ease-in-out infinite alternate;
+}
+.ambient-glow-3 {
+  width: 36rem; height: 36rem; left: 30%; bottom: -14rem;
+  background: radial-gradient(circle, rgba(213, 147, 162, 0.18), transparent 65%);
+  animation: ambient-drift-a 38s ease-in-out infinite alternate-reverse;
+}
+@keyframes ambient-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(14vw, 12vh, 0) scale(1.15); }
+}
+@keyframes ambient-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-16vw, -10vh, 0) scale(0.95); }
+}
+
+.ambient-weave { opacity: 0.85; background-image: var(--tex-linen); background-size: 260px 260px; }
+
+.ambient-stitch {
+  fill: none;
+  stroke: rgba(180, 140, 79, 0.45);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 9 9;
+  vector-effect: non-scaling-stroke;
+  animation: ambient-sew 2.4s linear infinite;
+}
+.ambient-stitch-rev { stroke: rgba(178, 114, 117, 0.4); animation-direction: reverse; animation-duration: 3s; }
+@keyframes ambient-sew { to { stroke-dashoffset: -36; } }
+
+.ambient-float { will-change: transform; animation: ambient-bob 14s ease-in-out infinite; }
+.ambient-float-2 { animation-duration: 18s; animation-delay: -4s; }
+.ambient-float-3 { animation-duration: 16s; animation-delay: -8s; }
+.ambient-float-4 { animation-duration: 20s; animation-delay: -2s; }
+@keyframes ambient-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(12px, -28px, 0) rotate(160deg); }
+}
+
+/* ---------- Page curtain between public pages ---------- */
+.page-curtain {
+  transform-origin: top;
+  animation: curtain-lift 0.7s cubic-bezier(0.76, 0, 0.24, 1) 0.05s both;
+}
+@keyframes curtain-lift {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); visibility: hidden; }
+}
+
+/* =====================================================================
+   Fabric textures — woven linen for light surfaces, velvet + satin for dark
+   ones, and stitched seams. Generated as tiny tiling SVG noise (no images).
+   ===================================================================== */
+:root {
+  /* Woven linen: horizontal weft + vertical warp threads */
+  --tex-linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.2 2.2 0 0 0 -1.05'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.008' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.2 2.2 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.16'/%3E%3Crect width='100%25' height='100%25' filter='url(%23v)' opacity='0.12'/%3E%3C/svg%3E");
+  /* Brushed cotton: softer, finer weave for cards */
+  --tex-cotton: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='w' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 1.1' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.38 0 0 0 0 0.25 2 0 0 0 -0.95'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 0.02' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.38 0 0 0 0 0.25 2 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.09'/%3E%3Crect width='100%25' height='100%25' filter='url(%23v)' opacity='0.07'/%3E%3C/svg%3E");
+  /* Velvet pile: fine isotropic grain, light flecks */
+  --tex-velvet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.85 1.6 0 0 0 -0.72'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+@layer components {
+/* Dark velvet surfaces with a slow travelling satin sheen */
+.fabric-velvet { position: relative; isolation: isolate; }
+.fabric-velvet::before,
+.fabric-velvet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.fabric-velvet::before { background-image: var(--tex-velvet); background-size: 220px 220px; mix-blend-mode: soft-light; opacity: 0.9; }
+.fabric-velvet::after {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 226, 196, 0.07) 47%, rgba(255, 226, 196, 0.02) 53%, transparent 65%);
+  background-size: 300% 100%;
+  animation: satin-sheen 14s ease-in-out infinite;
+}
+@keyframes satin-sheen {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+/* Light woven surfaces (public site cards only — admin stays plain) */
+.fabric-cotton,
+[data-site] .card-lux { background-image: var(--tex-cotton); background-size: 200px 200px; }
+
+/* Stitched seam: a dashed thread just inside the edge */
+.stitched { position: relative; }
+.stitched::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(180, 140, 79, 0.38);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.5s, inset 0.5s;
+}
+.stitched-light::after { border-color: rgba(219, 190, 136, 0.28); }
+.stitched-hover::after { border-color: transparent; inset: 12px; }
+.group:hover .stitched-hover::after,
+.stitched-hover:hover::after { border-color: rgba(201, 166, 106, 0.5); inset: 7px; }
+
+/* Tape-measure band edges */
+.tape-edge {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(219, 190, 136, 0.55) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(90deg, rgba(219, 190, 136, 0.8) 0 1px, transparent 1px 50px);
+  background-size: 100% 6px, 100% 11px;
+  background-repeat: repeat-x;
+}
+
+/* Dashed "running stitch" divider for lists */
+.seam-top { border-top: 1.5px dashed rgba(149, 113, 64, 0.35); }
+}

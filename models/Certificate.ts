@@ -1,0 +1,33 @@
+import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+
+export const CERTIFICATE_STATUSES = ["Valid", "Revoked"] as const;
+export const CERTIFICATE_TEMPLATES = ["Classic", "Modern"] as const;
+
+const CertificateSchema = new Schema(
+  {
+    certificateId: { type: String, required: true, unique: true, trim: true, uppercase: true },
+    student: { type: Schema.Types.ObjectId, ref: "Student", required: true, index: true },
+    // Snapshot of student details at time of issue (keeps the certificate stable)
+    studentId: { type: String, required: true, trim: true },
+    studentName: { type: String, required: true, trim: true },
+    courseName: { type: String, required: true, trim: true },
+    enrollmentNumber: { type: String, required: true, trim: true, uppercase: true, index: true },
+    completionDate: { type: Date, required: true },
+    issueDate: { type: Date, required: true },
+    grade: { type: String, trim: true, maxlength: 10 },
+    status: { type: String, enum: CERTIFICATE_STATUSES, default: "Valid", index: true },
+    template: { type: String, enum: CERTIFICATE_TEMPLATES, default: "Classic" },
+    revokedAt: { type: Date },
+    revokedReason: { type: String, trim: true, maxlength: 300 },
+  },
+  { timestamps: true },
+);
+
+// One certificate per student per course prevents duplicate issuance
+CertificateSchema.index({ student: 1, courseName: 1 }, { unique: true });
+CertificateSchema.index({ studentName: 1 });
+
+export type CertificateDoc = InferSchemaType<typeof CertificateSchema>;
+const Certificate =
+  (models.Certificate as Model<CertificateDoc>) || model<CertificateDoc>("Certificate", CertificateSchema);
+export default Certificate;
