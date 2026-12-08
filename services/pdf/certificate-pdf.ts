@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_LOGO } from "@/lib/constants";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import type { CertificateDTO, SiteSettings } from "@/types";
 import {
@@ -15,6 +16,8 @@ import {
   spaced,
   tryEmbedLogo,
 } from "./shared";
+import { drawInstituteCertificate, embedInstituteFonts } from "./certificate-institute";
+import { credentialsLine } from "@/utils/format";
 
 export function certificateVerifyUrl(certificateId: string) {
   return `${siteUrl()}/certificate?id=${encodeURIComponent(certificateId)}`;
@@ -40,10 +43,17 @@ export async function generateCertificatePdf(cert: CertificateDTO, settings: Sit
     doc.embedFont(StandardFonts.HelveticaBold),
   ]);
   const [logo, stamp, qr] = await Promise.all([
-    tryEmbedLogo(doc, settings.logoUrl),
+    tryEmbedLogo(doc, settings.logoUrl || BRAND_LOGO),
     tryEmbedLogo(doc, settings.stampUrl),
     qrImage(doc, certificateVerifyUrl(cert.certificateId)),
   ]);
+
+  if (cert.template === "Institute") {
+    const extra = await embedInstituteFonts(doc);
+    drawInstituteCertificate(page, cert, settings, { serif, serifBold, serifItalic, serifBoldItalic, sans, sansBold, ...extra }, { logo, stamp, qr }, certificateVerifyUrl(cert.certificateId));
+    if (cert.status === "Revoked") drawWatermark(page, "REVOKED", sansBold);
+    return doc.save();
+  }
 
   const modern = cert.template === "Modern";
 
@@ -123,8 +133,8 @@ export async function generateCertificatePdf(cert: CertificateDTO, settings: Sit
     centerText(page, settings.certificateSignatory, baseY + 4, sans, 8, C.muted, sigX + 85);
   }
 
-  const regLine = [settings.registration, settings.gstin && `GSTIN ${settings.gstin}`].filter(Boolean).join("   •   ");
-  if (regLine) centerText(page, regLine, 43, sans, 6.5, C.muted, cx);
+  const regLine = [settings.registration, credentialsLine(settings, "   •   ")].filter(Boolean).join("   •   ");
+  if (regLine) centerText(page, regLine, 43, sans, fitSize(regLine, sans, 6.5, contentWidth + 40, 4.5), C.muted, cx);
 
   if (cert.status === "Revoked") drawWatermark(page, "REVOKED", sansBold);
 

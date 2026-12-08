@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     qualities: [75, 85],
   },
   poweredByHeader: false,
+  // Files read from disk when building PDFs (fonts, bundled logo) must ship with the serverless functions
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./services/pdf/fonts/**/*", "./public/images/brand/**/*"],
+  },
   async headers() {
     return [
       {

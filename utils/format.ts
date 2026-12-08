@@ -26,3 +26,15 @@ export function whatsappLink(number: string, text?: string) {
   const digits = number.replace(/\D/g, "");
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
+
+/** One-line list of the institute's credentials (ISO, Udyam, GSTIN) for footers and documents. */
+export function credentialsLine(s: { isoStandard?: string; isoCertificateNumber?: string; udyamNumber?: string; societyRegNumber?: string; gstin?: string }, sep = "  •  ") {
+  return [
+    s.isoStandard && `${s.isoStandard} Certified${s.isoCertificateNumber ? ` (Cert. No. ${s.isoCertificateNumber})` : ""}`,
+    s.societyRegNumber && `Society Reg. No. ${s.societyRegNumber}`,
+    s.udyamNumber && `Udyam Reg. No. ${s.udyamNumber}`,
+    s.gstin && `GSTIN ${s.gstin}`,
+  ]
+    .filter(Boolean)
+    .join(sep);
+}

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
-import { certificateSchema, certificateStatuses, certificateTemplates, type CertificateInput } from "@/lib/validations/certificate";
+import { certificateRelations, certificateSchema, certificateStatuses, certificateTemplates, type CertificateInput } from "@/lib/validations/certificate";
 import { apiFetch } from "@/lib/client-api";
 import type { CertificateDTO } from "@/types";
 import { toDateInput } from "@/utils/format";
@@ -36,7 +36,11 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
       completionDate: toDateInput(certificate?.completionDate) || today,
       issueDate: toDateInput(certificate?.issueDate) || today,
       grade: certificate?.grade ?? "",
-      template: certificate?.template ?? "Classic",
+      relation: certificate?.relation ?? "",
+      guardianName: certificate?.guardianName ?? "",
+      duration: certificate?.duration ?? "",
+      session: certificate?.session ?? "",
+      template: certificate?.template ?? "Institute",
       status: certificate?.status ?? "Valid",
     },
   });
@@ -97,7 +101,9 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
         <Field label="Certificate template" htmlFor="template" error={errors.template?.message} required>
           <Select id="template" {...register("template")}>
             {certificateTemplates.map((t) => (
-              <option key={t}>{t}</option>
+              <option key={t} value={t}>
+                {t === "Institute" ? "Institute (fill-in style)" : t}
+              </option>
             ))}
           </Select>
         </Field>
@@ -109,6 +115,29 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
           </Select>
         </Field>
       </div>
+      <fieldset className="space-y-5 border-t border-ivory-300 pt-6">
+        <legend className="pt-6 text-sm font-medium text-charcoal-900">Printed details</legend>
+        <p className="-mt-3 text-xs text-charcoal-500">Shown on the Institute certificate. Leave blank to fill them in automatically from the student record.</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Son / Daughter / Wife of" htmlFor="relation" error={errors.relation?.message}>
+            <Select id="relation" {...register("relation")}>
+              <option value="">Automatic (from gender)</option>
+              {certificateRelations.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Father's / husband's name" htmlFor="guardianName" error={errors.guardianName?.message} hint="Blank = father's name from the student record">
+            <Input id="guardianName" maxLength={120} {...register("guardianName")} />
+          </Field>
+          <Field label="Course duration" htmlFor="duration" error={errors.duration?.message} hint="Blank = student's course duration, e.g. One Year">
+            <Input id="duration" maxLength={40} {...register("duration")} />
+          </Field>
+          <Field label="Session" htmlFor="session" error={errors.session?.message} hint="Blank = from admission and completion dates, e.g. 2024-25">
+            <Input id="session" maxLength={20} {...register("session")} />
+          </Field>
+        </div>
+      </fieldset>
       <div className="flex flex-col-reverse gap-3 border-t border-ivory-300 pt-6 sm:flex-row sm:justify-end">
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           Cancel

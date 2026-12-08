@@ -1,4 +1,6 @@
+import { BRAND_LOGO } from "@/lib/constants";
 import "server-only";
+import { credentialsLine } from "@/utils/format";
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import type { MarksheetDTO, SiteSettings } from "@/types";
 import { subjectPassed, PASS_PERCENTAGE } from "@/utils/grading";
@@ -33,7 +35,7 @@ export async function generateMarksheetPdf(m: MarksheetDTO, settings: SiteSettin
     doc.embedFont(StandardFonts.HelveticaBold),
   ]);
   const [logo, stamp, qr] = await Promise.all([
-    tryEmbedLogo(doc, settings.logoUrl),
+    tryEmbedLogo(doc, settings.logoUrl || BRAND_LOGO),
     tryEmbedLogo(doc, settings.stampUrl),
     qrImage(doc, marksheetVerifyUrl(m.marksheetId)),
   ]);
@@ -53,7 +55,10 @@ export async function generateMarksheetPdf(m: MarksheetDTO, settings: SiteSettin
   const headerLines = [
     settings.address,
     [settings.phone, settings.altPhone, settings.email].filter(Boolean).join("  |  "),
-    [settings.registration, settings.gstin && `GSTIN ${settings.gstin}`].filter(Boolean).join("  |  "),
+    // Firm registration + society registration on one line, ISO / Udyam / GSTIN on the next,
+    // so neither has to shrink to an unreadable size.
+    [settings.registration, settings.societyRegNumber && `Society Reg. No. ${settings.societyRegNumber}`].filter(Boolean).join("  |  "),
+    credentialsLine({ ...settings, societyRegNumber: undefined }, "  |  "),
   ].filter(Boolean) as string[];
   headerLines.forEach((line, i) => text(page, line, M + 72, H - 96 - i * 10, sans, fitSize(line, sans, 7.5, maxW, 5.5), C.muted));
 

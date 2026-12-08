@@ -2,7 +2,8 @@ import { z } from "zod";
 import { dateString, objectId } from "./common";
 
 export const certificateStatuses = ["Valid", "Revoked"] as const;
-export const certificateTemplates = ["Classic", "Modern"] as const;
+export const certificateTemplates = ["Institute", "Classic", "Modern"] as const;
+export const certificateRelations = ["Son", "Daughter", "Wife"] as const;
 
 export const certificateSchema = z
   .object({
@@ -11,6 +12,11 @@ export const certificateSchema = z
     completionDate: dateString,
     issueDate: dateString,
     grade: z.string().trim().max(10).optional(),
+    // Blank = fill automatically from the student record
+    relation: z.union([z.literal(""), z.enum(certificateRelations)]).optional(),
+    guardianName: z.string().trim().max(120).optional(),
+    duration: z.string().trim().max(40).optional(),
+    session: z.string().trim().max(20).optional(),
     template: z.enum(certificateTemplates),
     status: z.enum(certificateStatuses),
   })

@@ -9,7 +9,7 @@ import { formatDate } from "@/utils/format";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Form";
 import { Alert, Badge } from "@/components/ui/Feedback";
-import { CertificatePreview } from "./CertificatePreview";
+import { CertificatePreview, type CertCredentials } from "./CertificatePreview";
 
 type State =
   | { kind: "idle" }
@@ -18,7 +18,7 @@ type State =
   | { kind: "notfound" }
   | { kind: "error"; message: string };
 
-export function CertificateVerifier({ initialId, academyName, tagline }: { initialId?: string; academyName: string; tagline?: string }) {
+export function CertificateVerifier({ initialId, academyName, tagline, credentials }: { initialId?: string; academyName: string; tagline?: string; credentials?: CertCredentials }) {
   const [value, setValue] = useState(initialId ?? "");
   const [inputError, setInputError] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -156,7 +156,7 @@ export function CertificateVerifier({ initialId, academyName, tagline }: { initi
                 </div>
                 <div className="lg:col-span-3">
                   <p className="eyebrow mb-3">Certificate preview</p>
-                  <CertificatePreview cert={state.cert} academyName={academyName} tagline={tagline} />
+                  <CertificatePreview cert={state.cert} academyName={academyName} tagline={tagline} credentials={credentials} />
                 </div>
               </div>
             </motion.div>

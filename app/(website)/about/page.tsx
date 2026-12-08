@@ -59,12 +59,21 @@ export default async function AboutPage() {
                 </div>
               ))}
             </div>
-            {(s.registration || s.gstin) && (
+            {(s.registration || s.gstin || s.isoStandard || s.udyamNumber || s.societyRegNumber) && (
               <div className="card-lux stitched mt-6 flex items-start gap-4 p-7">
                 <BadgeCheck className="size-8 shrink-0 text-gold-500" strokeWidth={1.4} />
                 <div>
                   <h3 className="text-2xl">Registered &amp; verified</h3>
                   {s.registration && <p className="mt-2 text-sm leading-relaxed text-charcoal-500">{s.registration}</p>}
+                  {s.isoStandard && (
+                    <p className="mt-1 text-sm text-charcoal-500">
+                      <span className="font-medium text-charcoal-700">{s.isoStandard} certified</span> (Quality Management Systems)
+                      {s.isoCertificateNumber && <> · Certificate No. <span className="font-medium text-charcoal-700">{s.isoCertificateNumber}</span></>}
+                      {s.isoValidUntil && <> · valid until {s.isoValidUntil}</>}
+                    </p>
+                  )}
+                  {s.societyRegNumber && <p className="mt-1 text-sm text-charcoal-500">Society Reg. No.: <span className="font-medium text-charcoal-700">{s.societyRegNumber}</span></p>}
+                  {s.udyamNumber && <p className="mt-1 text-sm text-charcoal-500">Udyam (MSME) Reg. No.: <span className="font-medium text-charcoal-700">{s.udyamNumber}</span></p>}
                   {s.gstin && <p className="mt-1 text-sm text-charcoal-500">GSTIN: <span className="font-medium text-charcoal-700">{s.gstin}</span></p>}
                   <p className="mt-1 text-sm text-charcoal-500">Every certificate and marksheet we issue can be verified on this website.</p>
                 </div>

@@ -14,10 +14,11 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/admin/login") {
-    if (session) return NextResponse.redirect(new URL("/admin/dashboard", req.url));
-    return NextResponse.next();
-  }
+  // Always let the login page through. It decides for itself (with a database check) whether the
+  // visitor is already signed in. Redirecting here on the cookie signature alone caused an endless
+  // loop when the cookie was validly signed but its admin no longer existed (e.g. after switching
+  // databases): login -> dashboard -> login -> ...
+  if (pathname === "/admin/login") return NextResponse.next();
 
   if (pathname.startsWith("/admin")) {
     if (!session) {

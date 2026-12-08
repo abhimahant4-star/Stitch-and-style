@@ -2,6 +2,9 @@ import type { SiteSettings } from "@/types";
 
 const img = (name: string) => `/images/academy/${name}.jpg`;
 
+/** The academy logo (transparent PNG). Replaceable from Admin → Website Settings → Logo. */
+export const BRAND_LOGO = "/images/brand/logo.png";
+
 /** Real photos of the academy (in /public/images/academy). Any of these can be replaced from Admin → Website Settings. */
 export const IMAGES = {
   sewingClass: img("sewing-class"),
@@ -65,7 +68,7 @@ export const PUBLIC_NAV = [
 export const DEFAULT_SETTINGS: SiteSettings = {
   academyName: "Stitch and Style Academy and Boutique",
   tagline: "Create · Design · Style",
-  logoUrl: "",
+  logoUrl: BRAND_LOGO,
   stampUrl: "",
   phone: "+91 70189 31622",
   altPhone: "+91 85807 64297",
@@ -76,6 +79,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   certificateSignatory: "Director, Stitch and Style Academy and Boutique",
   registration: "Registered firm · Classification year 2025–26 · Registered on 08/08/2025",
   gstin: "02HHSPS8717N1ZB",
+  isoStandard: "ISO 9001:2015",
+  isoCertificateNumber: "E20251239547",
+  isoValidUntil: "26/12/2028",
+  udyamNumber: "UDYAM-HP-10-0016335",
+  societyRegNumber: "HPCD-34995",
   feeNotes: [
     "Registration / admission fee: ₹500 (one-time, included in the total fees)",
     "Course materials: basic notes provided for practicals",

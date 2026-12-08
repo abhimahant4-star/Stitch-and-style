@@ -16,7 +16,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ImageUpload } from "./ImageUpload";
 
 const TABS = [
-  { id: "general", label: "General", keys: ["academyName", "tagline", "logoUrl", "stampUrl", "certificateSignatory", "registration", "gstin"] },
+  { id: "general", label: "General", keys: ["academyName", "tagline", "logoUrl", "stampUrl", "certificateSignatory", "registration", "gstin", "isoStandard", "isoCertificateNumber", "isoValidUntil", "udyamNumber", "societyRegNumber"] },
   { id: "contact", label: "Contact & Social", keys: ["phone", "altPhone", "whatsapp", "email", "address", "mapEmbedUrl", "businessHours", "social"] },
   { id: "home", label: "Homepage", keys: ["hero", "stats"] },
   { id: "about", label: "About", keys: ["about"] },
@@ -43,6 +43,11 @@ function toForm(s: SiteSettings): SettingsInput {
     certificateSignatory: s.certificateSignatory ?? "",
     registration: s.registration ?? "",
     gstin: s.gstin ?? "",
+    isoStandard: s.isoStandard ?? "",
+    isoCertificateNumber: s.isoCertificateNumber ?? "",
+    isoValidUntil: s.isoValidUntil ?? "",
+    udyamNumber: s.udyamNumber ?? "",
+    societyRegNumber: s.societyRegNumber ?? "",
     feeNotes: s.feeNotes ?? "",
     businessHours: s.businessHours ?? [],
     social: { instagram: s.social?.instagram ?? "", facebook: s.social?.facebook ?? "", youtube: s.social?.youtube ?? "", pinterest: s.social?.pinterest ?? "" },
@@ -103,6 +108,21 @@ function General({ register, control, errors }: SectionProps) {
       </Field>
       <Field label="GSTIN" htmlFor="gstin" error={errors.gstin?.message}>
         <Input id="gstin" className="uppercase" {...register("gstin")} />
+      </Field>
+      <Field label="Udyam registration no." htmlFor="udyamNumber" error={errors.udyamNumber?.message} hint="MSME registration, e.g. UDYAM-HP-10-0016335">
+        <Input id="udyamNumber" className="uppercase" {...register("udyamNumber")} />
+      </Field>
+      <Field label="Society registration no." htmlFor="societyRegNumber" error={errors.societyRegNumber?.message} hint="Certificate of Registration of Societies, e.g. HPCD-34995">
+        <Input id="societyRegNumber" className="uppercase" {...register("societyRegNumber")} />
+      </Field>
+      <Field label="ISO certification" htmlFor="isoStandard" error={errors.isoStandard?.message} hint="e.g. ISO 9001:2015 — leave blank to hide">
+        <Input id="isoStandard" {...register("isoStandard")} />
+      </Field>
+      <Field label="ISO certificate number" htmlFor="isoCertificateNumber" error={errors.isoCertificateNumber?.message}>
+        <Input id="isoCertificateNumber" className="uppercase" {...register("isoCertificateNumber")} />
+      </Field>
+      <Field label="ISO valid until" htmlFor="isoValidUntil" error={errors.isoValidUntil?.message} hint="e.g. 26/12/2028">
+        <Input id="isoValidUntil" {...register("isoValidUntil")} />
       </Field>
     </div>
   );

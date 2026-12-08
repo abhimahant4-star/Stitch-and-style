@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/client-api";
 import { Input } from "@/components/ui/Form";
 import { cn } from "@/utils/cn";
 
-/** Image field: upload to Cloudinary (if configured) or paste a URL. */
+/** Image field: upload (to Cloudinary if configured, otherwise stored in the database) or paste a URL. */
 export function ImageUpload({
   value,
   onChange,

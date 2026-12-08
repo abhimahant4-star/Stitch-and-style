@@ -34,8 +34,12 @@ export type CertificateDTO = {
   completionDate: string;
   issueDate: string;
   grade?: string;
+  relation?: "Son" | "Daughter" | "Wife";
+  guardianName?: string;
+  duration?: string;
+  session?: string;
   status: CertificateStatus;
-  template: "Classic" | "Modern";
+  template: "Institute" | "Classic" | "Modern";
   revokedAt?: string;
   revokedReason?: string;
   createdAt: string;
@@ -84,8 +88,11 @@ export type Paginated<T> = { items: T[]; total: number; page: number; pageSize: 
 /** Fields the public verification API is allowed to expose. */
 export type PublicCertificate = Pick<
   CertificateDTO,
-  "certificateId" | "studentName" | "courseName" | "enrollmentNumber" | "completionDate" | "issueDate" | "grade" | "status" | "template"
->;
+  "certificateId" | "studentName" | "courseName" | "enrollmentNumber" | "completionDate" | "issueDate" | "grade" | "duration" | "session" | "relation" | "status" | "template"
+> & {
+  /** Guardian's name with all but the first letter of each word hidden, e.g. "G•••••• S••••". */
+  guardianMasked?: string;
+};
 
 export type PublicMarksheet = Omit<MarksheetDTO, "id" | "student" | "studentId" | "createdAt" | "updatedAt">;
 
@@ -104,6 +111,14 @@ export type SiteSettings = {
   /** e.g. "Registered firm · Classification year 2025–26 · Registered on 08/08/2025" */
   registration?: string;
   gstin?: string;
+  /** e.g. "ISO 9001:2015" */
+  isoStandard?: string;
+  isoCertificateNumber?: string;
+  isoValidUntil?: string;
+  /** MSME Udyam registration, e.g. UDYAM-HP-10-0016335 */
+  udyamNumber?: string;
+  /** Certificate of Registration of Societies, e.g. HPCD-34995 */
+  societyRegNumber?: string;
   /** One note per line, shown under the fee structure. */
   feeNotes?: string;
   businessHours: { day: string; hours: string }[];

@@ -2,6 +2,7 @@ import "server-only";
 import { PDFDocument, PDFFont, PDFImage, PDFPage, radians, rgb, type RGB } from "pdf-lib";
 import QRCode from "qrcode";
 import { readFile } from "node:fs/promises";
+import { loadDbImage } from "@/lib/media-store";
 import path from "node:path";
 
 export const C = {
@@ -58,6 +59,7 @@ export async function qrImage(doc: PDFDocument, url: string): Promise<PDFImage> 
 
 /** Reads image bytes from a URL, or from /public when given a site path like /brand/logo.png. */
 async function loadImageBytes(ref: string): Promise<Uint8Array | null> {
+  if (ref.startsWith("/api/media/")) return loadDbImage(ref);
   if (ref.startsWith("/") && !ref.startsWith("//")) {
     const publicDir = path.join(process.cwd(), "public");
     const file = path.normalize(path.join(publicDir, ref));

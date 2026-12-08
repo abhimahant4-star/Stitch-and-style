@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import type { SiteSettings } from "@/types";
 import { Logo } from "./Logo";
 import { SocialLinks } from "./SocialLinks";
+import { credentialsLine } from "@/utils/format";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
@@ -97,15 +98,16 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <p>
               © {year} {settings.academyName}. All rights reserved.
             </p>
-            {(settings.registration || settings.gstin) && (
-              <p className="mt-1 text-ivory-200/40">
-                {settings.registration}
-                {settings.registration && settings.gstin && " · "}
-                {settings.gstin && <>GSTIN {settings.gstin}</>}
-              </p>
-            )}
+            {settings.registration && <p className="mt-1 text-ivory-200/40">{settings.registration}</p>}
+            {credentialsLine(settings) && <p className="mt-1 text-ivory-200/40">{credentialsLine(settings, " · ")}</p>}
           </div>
-          <p className="font-serif text-sm italic text-gold-300/70">Crafted with needle, thread &amp; intention.</p>
+          <div className="flex flex-col items-center gap-1.5 sm:items-end">
+            <p className="font-serif text-sm italic text-gold-300/70">Crafted with needle, thread &amp; intention.</p>
+            {/* Opens the admin panel in a new tab so the website stays open */}
+            <a href="/admin/login" target="_blank" rel="noopener noreferrer nofollow" className="text-ivory-200/40 transition hover:text-gold-300">
+              Admin
+            </a>
+          </div>
         </div>
       </div>
     </footer>

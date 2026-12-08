@@ -11,16 +11,29 @@ import { makeCertificateId } from "@/utils/ids";
 import type { CertificateDTO, Paginated, PublicCertificate } from "@/types";
 import { pageMeta, type ListParams } from "./pagination";
 
+/** Academic session from admission to completion, e.g. 2024-25 (or just 2025 within one year). */
+function sessionLabel(admission: Date | undefined, completion: Date) {
+  const end = completion.getUTCFullYear();
+  const start = admission ? admission.getUTCFullYear() : end;
+  if (start >= end) return String(end);
+  return end - start === 1 ? `${start}-${String(end).slice(2)}` : `${start}-${end}`;
+}
+
 async function buildFromStudent(input: CertificateInput) {
   const student = await Student.findById(input.student).lean();
   if (!student) throw new ApiError(404, "Selected student no longer exists.");
+  const completionDate = toDate(input.completionDate)!;
   return {
+    relation: input.relation || (student.gender === "Male" ? "Son" : "Daughter"),
+    guardianName: input.guardianName?.trim() || student.fatherName,
+    duration: input.duration?.trim() || student.courseDuration,
+    session: input.session?.trim() || sessionLabel(student.admissionDate ?? undefined, completionDate),
     student: student._id,
     studentId: student.studentId,
     studentName: student.fullName,
     enrollmentNumber: student.enrollmentNumber,
     courseName: input.courseName?.trim() || student.courseName,
-    completionDate: toDate(input.completionDate)!,
+    completionDate,
     issueDate: toDate(input.issueDate)!,
     grade: input.grade?.trim() || undefined,
     template: input.template,
@@ -139,6 +152,15 @@ export function toPublicCertificate(c: CertificateDTO): PublicCertificate {
     completionDate: c.completionDate,
     issueDate: c.issueDate,
     grade: c.grade,
+    duration: c.duration,
+    session: c.session,
+    relation: c.relation,
+    // Shown on the public preview only partly; the full name is printed on the certificate itself
+    guardianMasked: c.guardianName
+      ?.toUpperCase()
+      .split(/\s+/)
+      .map((w) => w[0] + "•".repeat(Math.max(0, w.length - 1)))
+      .join(" "),
     status: c.status,
     template: c.template,
   };
