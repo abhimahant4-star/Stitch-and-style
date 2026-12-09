@@ -81,6 +81,23 @@
   .card-lux {
     @apply rounded-2xl border border-ivory-300/70 bg-ivory-50 shadow-[0_1px_0_rgba(0,0,0,0.02),0_12px_40px_-24px_rgba(63,19,32,0.25)];
   }
+
+  /* Hero 3D machine in its own box (phones, tablets, narrow laptops). The box is reserved before
+     the scene loads so nothing jumps. Hidden where the full-hero backdrop takes over — keep the
+     media query in step with WIDE_QUERY in components/website/three/HeroCanvas.tsx. */
+  .hero-3d-inline {
+    width: 100%;
+    height: clamp(190px, 30svh, 300px);
+  }
+  @media (min-width: 640px) {
+    .hero-3d-inline { height: clamp(260px, 34svh, 380px); }
+  }
+  @media (min-width: 1024px) {
+    .hero-3d-inline { width: 40%; height: clamp(320px, 52svh, 480px); flex-shrink: 0; }
+  }
+  @media (min-width: 1200px) and (min-aspect-ratio: 13/10) {
+    .hero-3d-inline { display: none; }
+  }
 }
 
 /* Printing: only the element marked .print-area is printed */

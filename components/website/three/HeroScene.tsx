@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Float, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
+import { Environment, Float, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 
 type Pointer = { x: number; y: number };
@@ -391,7 +391,104 @@ function useButtonGeometry() {
   }, []);
 }
 
+/* ---------------------------------- Ground shadow ---------------------------------- */
+
+/**
+ * A soft, pre-drawn shadow under the machine. Replaces drei's ContactShadows, whose render-to-texture
+ * blur fails on some integrated GPUs (e.g. Intel on Windows laptops) and then shows up as a solid
+ * dark rectangle. A radial-gradient texture looks the same and works everywhere.
+ */
+function SoftShadow({ position, width, depth }: { position: [number, number, number]; width: number; depth: number }) {
+  const texture = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, "rgba(13,2,6,0.62)");
+    g.addColorStop(0.45, "rgba(13,2,6,0.34)");
+    g.addColorStop(1, "rgba(13,2,6,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh position={position} rotation-x={-Math.PI / 2} renderOrder={-1}>
+      <planeGeometry args={[width, depth]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
 /* ---------------------------------- Composition ---------------------------------- */
+
+export type HeroLayout = "backdrop" | "inline";
+
+function Lights() {
+  return (
+    <>
+      <ambientLight intensity={0.45} />
+      <directionalLight position={[-3, 6, 6]} intensity={1.8} color="#fff4e6" />
+      <spotLight position={[6, 4, 3]} angle={0.55} penumbra={1} intensity={28} color="#f0d4a0" />
+      {/* Rim light so the machine separates from the dark backdrop */}
+      <directionalLight position={[2, 3, -6]} intensity={1.4} color="#f2c7cf" />
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={3} position={[0, 4, 4]} scale={[8, 2, 1]} color="#fff3e0" />
+        <Lightformer form="rect" intensity={2} position={[-5, 0, 2]} rotation-y={Math.PI / 2} scale={[4, 4, 1]} color="#f4dcc0" />
+        <Lightformer form="rect" intensity={1.6} position={[0, 0, 9]} scale={[14, 8, 1]} color="#f6e7d0" />
+        <Lightformer form="ring" intensity={2} position={[5, 1, 0]} rotation-y={-Math.PI / 2} scale={3} color="#e9c98a" />
+      </Environment>
+    </>
+  );
+}
+
+/**
+ * Phones, tablets and narrow laptops: the machine gets its own box in the hero and is
+ * centred and scaled to fit that box, whatever its size.
+ */
+function InlineComposition({ pointer }: { pointer: React.RefObject<Pointer> }) {
+  const m = useMaterials();
+  const buttonGeo = useButtonGeometry();
+  const { viewport } = useThree();
+  const rig = useRef<THREE.Group>(null);
+
+  // The machine is ~4.4 units wide and ~3 tall at scale 1 (its middle sits ~1.1 above its origin)
+  const machineScale = Math.min(0.75, (viewport.width * 0.84) / 4.4, (viewport.height * 0.78) / 3);
+  const machineX = 0.08 * machineScale;
+  const machineY = -1.1 * machineScale - viewport.height * 0.02;
+  const halfW = viewport.width / 2;
+  const halfH = viewport.height / 2;
+
+  useFrame(() => {
+    const p = pointer.current ?? { x: 0, y: 0 };
+    if (rig.current) {
+      rig.current.rotation.y = THREE.MathUtils.lerp(rig.current.rotation.y, p.x * 0.12, 0.05);
+      rig.current.rotation.x = THREE.MathUtils.lerp(rig.current.rotation.x, p.y * 0.05, 0.05);
+    }
+  });
+
+  return (
+    <>
+      <Lights />
+      <group ref={rig}>
+        <group position={[machineX, machineY, 0.4]} scale={machineScale}>
+          <SewingMachine m={m} pointer={pointer} />
+        </group>
+        <SoftShadow position={[machineX - 0.1, machineY - 0.49 * machineScale, 0.4]} width={4.2 * machineScale * 1.6} depth={1.9 * machineScale * 1.6} />
+      </group>
+      <Float speed={1.1} rotationIntensity={0.5} floatIntensity={0.5}>
+        <Spool m={m} threadIndex={0} position={[-halfW * 0.78, halfH * 0.62, -1]} rotation={[0.4, 0.2, 0.5]} scale={0.32 + machineScale * 0.25} />
+      </Float>
+      <Float speed={1} rotationIntensity={1} floatIntensity={0.5}>
+        <mesh geometry={buttonGeo} material={m.gold} position={[halfW * 0.8, -halfH * 0.55, 0.6]} rotation={[0.4, -0.6, 0]} scale={0.35 + machineScale * 0.3} />
+      </Float>
+      <Sparkles count={10} scale={[viewport.width, viewport.height, 2]} size={2} speed={0.25} opacity={0.5} color="#e9c98a" />
+    </>
+  );
+}
 
 function Composition({ pointer }: { pointer: React.RefObject<Pointer> }) {
   const m = useMaterials();
@@ -419,17 +516,7 @@ function Composition({ pointer }: { pointer: React.RefObject<Pointer> }) {
 
   return (
     <>
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[-3, 6, 6]} intensity={1.8} color="#fff4e6" />
-      <spotLight position={[6, 4, 3]} angle={0.55} penumbra={1} intensity={28} color="#f0d4a0" />
-      {/* Rim light so the machine separates from the dark backdrop */}
-      <directionalLight position={[2, 3, -6]} intensity={1.4} color="#f2c7cf" />
-      <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={3} position={[0, 4, 4]} scale={[8, 2, 1]} color="#fff3e0" />
-        <Lightformer form="rect" intensity={2} position={[-5, 0, 2]} rotation-y={Math.PI / 2} scale={[4, 4, 1]} color="#f4dcc0" />
-        <Lightformer form="rect" intensity={1.6} position={[0, 0, 9]} scale={[14, 8, 1]} color="#f6e7d0" />
-        <Lightformer form="ring" intensity={2} position={[5, 1, 0]} rotation-y={-Math.PI / 2} scale={3} color="#e9c98a" />
-      </Environment>
+      <Lights />
 
       <group ref={rig}>
         {showMachine && (
@@ -437,7 +524,7 @@ function Composition({ pointer }: { pointer: React.RefObject<Pointer> }) {
             <group position={[machineX, machineY, 0.4]} scale={machineScale}>
               <SewingMachine m={m} pointer={pointer} />
             </group>
-            <ContactShadows position={[machineX - 0.1, machineY - 0.5 * machineScale, 0.4]} opacity={0.55} scale={5.5} blur={2.4} far={1.5} resolution={256} color="#0d0206" />
+            <SoftShadow position={[machineX - 0.1, machineY - 0.49 * machineScale, 0.4]} width={4.2 * machineScale * 1.6} depth={1.9 * machineScale * 1.6} />
           </>
         )}
 
@@ -461,7 +548,7 @@ function Composition({ pointer }: { pointer: React.RefObject<Pointer> }) {
   );
 }
 
-export default function HeroScene({ active }: { active: boolean }) {
+export default function HeroScene({ active, layout = "backdrop", still = false }: { active: boolean; layout?: HeroLayout; still?: boolean }) {
   const pointer = useRef<Pointer>({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -474,14 +561,15 @@ export default function HeroScene({ active }: { active: boolean }) {
 
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
+      // "demand" draws a still frame (reduced motion, or off-screen) without running a render loop
+      frameloop={active && !still ? "always" : "demand"}
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 9], fov: 32 }}
-      gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
+      gl={{ antialias: true, powerPreference: layout === "inline" ? "default" : "high-performance", alpha: true }}
       style={{ pointerEvents: "none" }}
       aria-hidden
     >
-      <Composition pointer={pointer} />
+      {layout === "inline" ? <InlineComposition pointer={pointer} /> : <Composition pointer={pointer} />}
     </Canvas>
   );
 }

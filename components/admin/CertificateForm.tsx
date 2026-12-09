@@ -40,7 +40,7 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
       guardianName: certificate?.guardianName ?? "",
       duration: certificate?.duration ?? "",
       session: certificate?.session ?? "",
-      template: certificate?.template ?? "Institute",
+      template: certificate?.template ?? "Signature",
       status: certificate?.status ?? "Valid",
     },
   });
@@ -102,7 +102,7 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
           <Select id="template" {...register("template")}>
             {certificateTemplates.map((t) => (
               <option key={t} value={t}>
-                {t === "Institute" ? "Institute (fill-in style)" : t}
+                {t === "Signature" ? "Signature (fashion illustrated) — recommended" : t === "Institute" ? "Institute (fill-in style)" : t}
               </option>
             ))}
           </Select>

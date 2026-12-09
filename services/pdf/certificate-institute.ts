@@ -94,7 +94,7 @@ function isoBadge(page: PDFPage, cx: number, cy: number, standard: string, certN
 }
 
 /** Round ink stamp with the academy name around the edge (used when no stamp image is uploaded). */
-function inkStamp(page: PDFPage, cx: number, cy: number, f: Fonts) {
+export function inkStamp(page: PDFPage, cx: number, cy: number, f: Fonts) {
   const r = 38;
   page.drawCircle({ x: cx, y: cy, size: r, borderColor: SEAL_INK, borderWidth: 2.6, borderOpacity: 0.82, opacity: 0 });
   page.drawCircle({ x: cx, y: cy, size: r - 14, borderColor: SEAL_INK, borderWidth: 1.2, borderOpacity: 0.82, opacity: 0 });

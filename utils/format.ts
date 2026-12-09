@@ -27,6 +27,14 @@ export function whatsappLink(number: string, text?: string) {
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
+/**
+ * The academy's name as printed on certificates: "Stitch and Style Academy" — without the
+ * "and Boutique" that the website uses. Also applied to the signatory line.
+ */
+export function withoutBoutique(text: string) {
+  return text.replace(/\s+(?:and|&)\s+Boutique\b/gi, "").trim() || text;
+}
+
 /** One-line list of the institute's credentials (ISO, Udyam, GSTIN) for footers and documents. */
 export function credentialsLine(s: { isoStandard?: string; isoCertificateNumber?: string; udyamNumber?: string; societyRegNumber?: string; gstin?: string }, sep = "  •  ") {
   return [

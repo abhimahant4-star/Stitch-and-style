@@ -1,7 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 export const CERTIFICATE_STATUSES = ["Valid", "Revoked"] as const;
-export const CERTIFICATE_TEMPLATES = ["Institute", "Classic", "Modern"] as const;
+export const CERTIFICATE_TEMPLATES = ["Signature", "Institute", "Classic", "Modern"] as const;
 export const CERTIFICATE_RELATIONS = ["Son", "Daughter", "Wife"] as const;
 
 const CertificateSchema = new Schema(
@@ -22,7 +22,7 @@ const CertificateSchema = new Schema(
     duration: { type: String, trim: true, maxlength: 40 },
     session: { type: String, trim: true, maxlength: 20 },
     status: { type: String, enum: CERTIFICATE_STATUSES, default: "Valid", index: true },
-    template: { type: String, enum: CERTIFICATE_TEMPLATES, default: "Institute" },
+    template: { type: String, enum: CERTIFICATE_TEMPLATES, default: "Signature" },
     revokedAt: { type: Date },
     revokedReason: { type: String, trim: true, maxlength: 300 },
   },

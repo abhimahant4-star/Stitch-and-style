@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { readFile } from "node:fs/promises";
 import { loadDbImage } from "@/lib/media-store";
 import path from "node:path";
+import { PUBLIC_SITE_URL } from "@/lib/constants";
 
 export const C = {
   burgundy: rgb(0.42, 0.12, 0.21),
@@ -137,8 +138,15 @@ export function drawWatermark(page: PDFPage, text: string, font: PDFFont) {
   });
 }
 
+/**
+ * Public address printed on certificates and marksheets (text and QR code). A printed document must
+ * be verifiable from any phone, so a local development address (localhost) is never used: it falls
+ * back to the public site. Set NEXT_PUBLIC_SITE_URL on the host (e.g. a custom domain) to change it.
+ */
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const url = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  const local = !url || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|[^/]+\.localhost)(:\d+)?(\/|$)/i.test(url);
+  return (local ? PUBLIC_SITE_URL : url).replace(/\/$/, "");
 }
 
 export function fmtDate(iso: string) {

@@ -4,17 +4,43 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useCapabilities } from "@/hooks/useCapabilities";
+import type { HeroLayout } from "./HeroScene";
 
-// Three.js is only downloaded when this actually renders (desktop + WebGL + motion allowed)
+// Three.js is only downloaded when this actually renders (WebGL available)
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false, loading: () => null });
 
-/** Lazy, self-pausing wrapper for the hero 3D scene. Calls onEnabled so the hero can adapt its backdrop. */
-export function HeroCanvas({ onEnabled }: { onEnabled?: (enabled: boolean) => void }) {
+/**
+ * Wide landscape screens show the machine as a full-hero backdrop beside the heading. Everything
+ * else (phones, tablets, narrow or tall laptops) gets it in its own box inside the hero. Keep this
+ * query in step with `.hero-3d-inline` in globals.css.
+ */
+const WIDE_QUERY = "(min-width: 1200px) and (min-aspect-ratio: 13/10)";
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
+/**
+ * Lazy, self-pausing wrapper for the hero 3D scene. Render one with layout "backdrop" (absolute, behind
+ * the hero) and one with layout "inline" (in the flow); only the one that fits the screen draws.
+ * Calls onEnabled so the hero can adapt its backdrop.
+ */
+export function HeroCanvas({ layout = "backdrop", onEnabled, className = "" }: { layout?: HeroLayout; onEnabled?: (enabled: boolean) => void; className?: string }) {
   const caps = useCapabilities();
+  const wide = useMediaQuery(WIDE_QUERY);
   const ref = useRef<HTMLDivElement>(null);
   const [idle, setIdle] = useState(false);
   const [active, setActive] = useState(true);
-  const enabled = caps.ready && caps.desktop && caps.webgl && !caps.reducedMotion;
+  const fits = wide !== null && (layout === "backdrop" ? wide : !wide);
+  const enabled = caps.ready && caps.webgl && fits;
 
   useEffect(() => onEnabled?.(enabled && idle), [enabled, idle, onEnabled]);
 
@@ -52,11 +78,18 @@ export function HeroCanvas({ onEnabled }: { onEnabled?: (enabled: boolean) => vo
     };
   }, [enabled]);
 
+  // The inline box collapses when there is nothing to draw in it (no WebGL)
+  const collapsed = layout === "inline" && caps.ready && !caps.webgl;
+
   return (
-    <div ref={ref} className="absolute inset-0 -z-10" aria-hidden>
+    <div
+      ref={ref}
+      className={layout === "backdrop" ? "absolute inset-0 -z-10" : `hero-3d-inline relative ${collapsed ? "hidden" : ""} ${className}`}
+      aria-hidden
+    >
       {enabled && idle && (
         <motion.div className="h-full w-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
-          <HeroScene active={active} />
+          <HeroScene active={active} layout={layout} still={caps.reducedMotion} />
         </motion.div>
       )}
     </div>

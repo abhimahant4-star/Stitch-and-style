@@ -5,6 +5,9 @@ const img = (name: string) => `/images/academy/${name}.jpg`;
 /** The academy logo (transparent PNG). Replaceable from Admin → Website Settings → Logo. */
 export const BRAND_LOGO = "/images/brand/logo.png";
 
+/** The live website. Printed on certificates/marksheets when NEXT_PUBLIC_SITE_URL is a local address. */
+export const PUBLIC_SITE_URL = "https://stitch-and-style-academy.vercel.app";
+
 /** Real photos of the academy (in /public/images/academy). Any of these can be replaced from Admin → Website Settings. */
 export const IMAGES = {
   sewingClass: img("sewing-class"),

@@ -27,7 +27,10 @@ export function Hero({ settings }: { settings: SiteSettings }) {
       <HeroCanvas onEnabled={onEnabled} />
 
       <div className="container-lux">
-        <div className="max-w-3xl xl:max-w-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:gap-6">
+        {/* Phones/tablets: the machine sits above the heading. Narrow laptops: beside it. */}
+        <HeroCanvas layout="inline" className="-mt-6 mb-4 sm:-mt-4 sm:mb-6 lg:order-last lg:my-0" />
+        <div className="max-w-3xl min-w-0 lg:flex-1 xl:max-w-2xl">
           <motion.p {...fade(0.1)} className="eyebrow flex items-center gap-3 text-gold-300">
             <span className="h-px w-10 bg-gold-400" /> Fashion Academy · Bespoke Boutique
           </motion.p>
@@ -54,6 +57,7 @@ export function Hero({ settings }: { settings: SiteSettings }) {
             </ButtonLink>
             </Magnetic>
           </motion.div>
+        </div>
         </div>
 
         {settings.stats.length > 0 && (

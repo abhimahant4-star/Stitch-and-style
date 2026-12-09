@@ -17,6 +17,7 @@ import {
   tryEmbedLogo,
 } from "./shared";
 import { drawInstituteCertificate, embedInstituteFonts } from "./certificate-institute";
+import { generateSignatureCertificatePdf } from "./certificate-signature";
 import { credentialsLine } from "@/utils/format";
 
 export function certificateVerifyUrl(certificateId: string) {
@@ -25,6 +26,8 @@ export function certificateVerifyUrl(certificateId: string) {
 
 /** Generates an A4 landscape certificate. Revoked certificates get a REVOKED watermark. */
 export async function generateCertificatePdf(cert: CertificateDTO, settings: SiteSettings): Promise<Uint8Array> {
+  if (cert.template === "Signature") return generateSignatureCertificatePdf(cert, settings, certificateVerifyUrl(cert.certificateId));
+
   const doc = await PDFDocument.create();
   doc.setTitle(`Certificate ${cert.certificateId}`);
   doc.setAuthor(settings.academyName);

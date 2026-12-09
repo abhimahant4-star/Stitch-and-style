@@ -7,11 +7,13 @@ import { credentialsLine, formatDate } from "@/utils/format";
 import type { SiteSettings } from "@/types";
 
 /** Public registration details printed on the certificate. */
-export type CertCredentials = Pick<SiteSettings, "isoStandard" | "isoCertificateNumber" | "societyRegNumber" | "udyamNumber" | "gstin" | "registration">;
+export type CertCredentials = Pick<SiteSettings, "isoStandard" | "isoCertificateNumber" | "isoValidUntil" | "societyRegNumber" | "udyamNumber" | "gstin" | "registration" | "certificateSignatory">;
 import { cn } from "@/utils/cn";
+import { SignaturePreview } from "./SignaturePreview";
 
 /** Visual preview of the certificate (the downloadable PDF uses the same layout). */
 export function CertificatePreview({ cert, academyName, tagline, credentials = {} }: { cert: PublicCertificate; academyName: string; tagline?: string; credentials?: CertCredentials }) {
+  if (cert.template === "Signature") return <SignaturePreview cert={cert} academyName={academyName} creds={credentials} />;
   if (cert.template === "Institute") return <InstitutePreview cert={cert} creds={credentials} />;
   const modern = cert.template === "Modern";
   return (

@@ -10,3 +10,4 @@ next-env.d.ts
 
 # local Claude Code settings
 .claude/
+/certificate-designs/
