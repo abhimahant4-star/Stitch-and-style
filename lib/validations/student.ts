@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateString, optionalDateString, optionalUrl, phoneSchema } from "./common";
+import { dateString, optionalDateString, optionalImage, phoneSchema } from "./common";
 
 export const studentStatuses = ["Active", "Completed", "Inactive"] as const;
 export const genders = ["Female", "Male", "Other"] as const;
@@ -26,7 +26,7 @@ export const studentSchema = z.object({
   ]),
   admissionDate: dateString,
   courseDuration: z.string().trim().min(1, "Course duration is required").max(50),
-  photoUrl: optionalUrl,
+  photoUrl: optionalImage,
   status: z.enum(studentStatuses),
 });
 

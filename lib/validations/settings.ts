@@ -1,12 +1,10 @@
 import { z } from "zod";
+import { imageRef, optionalImage } from "./common";
 
 const text = (max = 300) => z.string().trim().max(max);
 const optText = (max = 300) => text(max).optional();
 const optUrl = z.union([z.literal(""), z.url("Enter a valid URL").trim()]).optional();
-/** Image reference: a full URL or a file shipped in /public (e.g. /images/academy/class.jpg). */
-const localPath = z.string().trim().regex(/^\/(?!\/)[\w\-./]+\.(jpe?g|png|webp|svg)$/i, "Enter a valid URL or /images/... path");
-const imageRef = z.union([z.url("Enter a valid URL").trim(), localPath]);
-const optImage = z.union([z.literal(""), imageRef]).optional();
+const optImage = optionalImage;
 
 export const settingsSchema = z.object({
   academyName: z.string().trim().min(2, "Academy name is required").max(120),
