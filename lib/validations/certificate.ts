@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dateString, objectId } from "./common";
 
 export const certificateStatuses = ["Valid", "Revoked"] as const;
-export const certificateTemplates = ["Signature", "Institute", "Classic", "Modern"] as const;
+export const certificateTemplates = ["Signature"] as const;
 export const certificateRelations = ["Son", "Daughter", "Wife"] as const;
 
 export const certificateSchema = z

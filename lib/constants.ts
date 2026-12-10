@@ -158,6 +158,18 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       description: "Learn to run a boutique — client measurements, order handling, pricing, fabric sourcing and finishing standards.",
       image: IMAGES.storefront,
     },
+    {
+      title: "Training Course in Fashion Designing and Tailoring",
+      level: "Training",
+      description: "Hands-on training in fashion designing and tailoring — measurements, pattern drafting, cutting and stitching of garments in our studio.",
+      image: IMAGES.studioTraining,
+    },
+    {
+      title: "Diploma in Fashion Designing (DFT)",
+      level: "Diploma",
+      description: "Diploma training in fashion designing — design, pattern making, garment construction and finishing for students who want to design professionally.",
+      image: IMAGES.classGroup2,
+    },
   ],
   testimonials: [],
   achievements: [

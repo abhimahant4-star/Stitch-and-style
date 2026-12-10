@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
-import { certificateRelations, certificateSchema, certificateStatuses, certificateTemplates, type CertificateInput } from "@/lib/validations/certificate";
+import { certificateRelations, certificateSchema, certificateStatuses, type CertificateInput } from "@/lib/validations/certificate";
 import { apiFetch } from "@/lib/client-api";
 import type { CertificateDTO } from "@/types";
 import { toDateInput } from "@/utils/format";
@@ -98,15 +98,6 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
         <Field label="Grade" htmlFor="grade" error={errors.grade?.message} hint="Optional, e.g. A+">
           <Input id="grade" maxLength={10} {...register("grade")} />
         </Field>
-        <Field label="Certificate template" htmlFor="template" error={errors.template?.message} required>
-          <Select id="template" {...register("template")}>
-            {certificateTemplates.map((t) => (
-              <option key={t} value={t}>
-                {t === "Signature" ? "Signature (fashion illustrated) — recommended" : t === "Institute" ? "Institute (fill-in style)" : t}
-              </option>
-            ))}
-          </Select>
-        </Field>
         <Field label="Status" htmlFor="status" error={errors.status?.message} required>
           <Select id="status" {...register("status")}>
             {certificateStatuses.map((t) => (
@@ -117,7 +108,7 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
       </div>
       <fieldset className="space-y-5 border-t border-ivory-300 pt-6">
         <legend className="pt-6 text-sm font-medium text-charcoal-900">Printed details</legend>
-        <p className="-mt-3 text-xs text-charcoal-500">Shown on the Institute certificate. Leave blank to fill them in automatically from the student record.</p>
+        <p className="-mt-3 text-xs text-charcoal-500">Shown on the certificate. Leave blank to fill them in automatically from the student record.</p>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Son / Daughter / Wife of" htmlFor="relation" error={errors.relation?.message}>
             <Select id="relation" {...register("relation")}>

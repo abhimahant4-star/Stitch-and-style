@@ -75,6 +75,14 @@ export async function getCertificate(id: string): Promise<CertificateDTO | null>
   return doc ? serialize<CertificateDTO>(doc) : null;
 }
 
+/** The photo saved on the certificate's student record (printed on the certificate PDF). */
+export async function getCertificateStudentPhoto(studentRef: string): Promise<string | undefined> {
+  if (!/^[a-f\d]{24}$/i.test(studentRef)) return undefined;
+  await connectDB();
+  const student = await Student.findById(studentRef).select("photoUrl").lean();
+  return student?.photoUrl || undefined;
+}
+
 export async function getCertificateByCode(certificateId: string): Promise<CertificateDTO | null> {
   await connectDB();
   const doc = await Certificate.findOne({ certificateId: certificateId.toUpperCase() }).lean();

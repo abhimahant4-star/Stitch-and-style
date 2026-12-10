@@ -6,8 +6,7 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, 
 import { BRAND_LOGO } from "@/lib/constants";
 import type { CertificateDTO, SiteSettings } from "@/types";
 import { withoutBoutique } from "@/utils/format";
-import { C, centerText, drawWatermark, fitSize, fmtDate, qrImage, safe, tryEmbedImage } from "./shared";
-import { inkStamp } from "./certificate-institute";
+import { C, centerText, drawWatermark, fitSize, fmtDate, loadImageBytes, qrImage, safe, tryEmbedImage } from "./shared";
 
 /**
  * "Signature" certificate (the design the client chose): ivory page with a fine gold frame and
@@ -56,6 +55,7 @@ const INK = rgb(0.1, 0.1, 0.16); // deep navy-black for the headings and name
 const BODY = C.charcoal;
 const MUTED = C.muted;
 const ISO_BLUE = rgb(0.13, 0.3, 0.62);
+const SEAL_INK = rgb(0.16, 0.3, 0.66);
 
 // ---------------------------------------------------------------- fonts
 
@@ -262,6 +262,33 @@ function isoBadge(page: PDFPage, f: Fonts, s: SiteSettings, cx: number, cy: numb
   centerText(page, "CERTIFIED", cy - r * 0.56, f.sansBold, r * 0.15, ISO_BLUE, cx);
 }
 
+/** Round blue ink stamp with the academy name around the edge (used when no stamp image is uploaded). */
+function inkStamp(page: PDFPage, cx: number, cy: number, f: Fonts) {
+  const r = 38;
+  page.drawCircle({ x: cx, y: cy, size: r, borderColor: SEAL_INK, borderWidth: 2.6, borderOpacity: 0.82, opacity: 0 });
+  page.drawCircle({ x: cx, y: cy, size: r - 14, borderColor: SEAL_INK, borderWidth: 1.2, borderOpacity: 0.82, opacity: 0 });
+  const text = "STITCH & STYLE * PAONTA SAHIB * ";
+  const size = 7.4;
+  const radius = r - 9.8;
+  const total = f.sansBold.widthOfTextAtSize(text, size) * 1.02;
+  let angle = Math.PI / 2 + Math.min(total / radius, Math.PI * 2) / 2;
+  for (const ch of text) {
+    const w = f.sansBold.widthOfTextAtSize(ch, size);
+    const a = angle - w / 2 / radius;
+    page.drawText(ch, {
+      x: cx + Math.cos(a) * radius - (Math.sin(a) * w) / 2,
+      y: cy + Math.sin(a) * radius + (Math.cos(a) * w) / 2,
+      size,
+      font: f.sansBold,
+      color: SEAL_INK,
+      opacity: 0.82,
+      rotate: degrees((a * 180) / Math.PI - 90),
+    });
+    angle -= (w * 1.02) / radius;
+  }
+  centerText(page, "S&S", cy - 6, f.serifBold, 18, SEAL_INK, cx);
+}
+
 /** "Daughter of Mr. GURDIT SINGH" */
 function relationSegs(cert: CertificateDTO, f: Fonts, size: number): Seg[] {
   if (!cert.guardianName) return [];
@@ -306,7 +333,41 @@ function credentialLines(s: SiteSettings): string[] {
 
 // ---------------------------------------------------------------- the page
 
-type Assets = { logo: PDFImage | null; stamp: PDFImage | null; qr: PDFImage; gown?: PDFImage; calla?: PDFImage };
+type Assets = { logo: PDFImage | null; stamp: PDFImage | null; qr: PDFImage; gown?: PDFImage; calla?: PDFImage; photo?: PDFImage };
+
+const PHOTO_W = 64;
+const PHOTO_H = 78;
+
+/**
+ * Loads the student's photo and crops it to a passport-style portrait (so any uploaded shape fits
+ * the frame). Returns null when there is no photo or it cannot be read.
+ */
+async function embedStudentPhoto(doc: PDFDocument, ref?: string): Promise<PDFImage | null> {
+  if (!ref) return null;
+  try {
+    const bytes = await loadImageBytes(ref);
+    if (!bytes) return null;
+    const sharp = (await import("sharp")).default;
+    const jpg = await sharp(Buffer.from(bytes), { failOn: "error" })
+      .rotate()
+      .resize(PHOTO_W * 5, PHOTO_H * 5, { fit: "cover", position: sharp.strategy.attention })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: 86 })
+      .toBuffer();
+    return await doc.embedJpg(jpg);
+  } catch {
+    return null;
+  }
+}
+
+/** Passport-style photo in a gold frame; (cx, top) is the frame's top centre. */
+function photoFrame(page: PDFPage, photo: PDFImage, cx: number, top: number) {
+  const x = cx - PHOTO_W / 2;
+  const y = top - PHOTO_H;
+  page.drawRectangle({ x: x - 5, y: y - 5, width: PHOTO_W + 10, height: PHOTO_H + 10, color: C.white, borderColor: GOLD, borderWidth: 1.2 });
+  page.drawRectangle({ x: x - 2, y: y - 2, width: PHOTO_W + 4, height: PHOTO_H + 4, borderColor: GOLD_DARK, borderWidth: 0.4 });
+  page.drawImage(photo, { x, y, width: PHOTO_W, height: PHOTO_H });
+}
 
 function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: Fonts, a: Assets, verifyUrl: string) {
   const W = page.getWidth();
@@ -347,8 +408,13 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
   page.drawImage(a.qr, { x: qx, y: qy, width: qs, height: qs });
   page.drawText("Scan to verify", { x: qx + qs + 8, y: qy + qs - 9, size: 7.2, font: f.sansBold, color: INK });
   page.drawText(safe(cert.certificateId), { x: qx + qs + 8, y: qy + qs - 20, size: 6.6, font: f.sans, color: INK });
-  isoBadge(page, f, s, W - 100, H - 96, 34);
-  if (s.isoCertificateNumber) centerText(page, safe(`Cert. No. ${s.isoCertificateNumber}`), H - 142, f.sans, 5.6, MUTED, W - 100);
+  // With a student photo: the photo takes the top-right corner and the ISO badge moves to its left
+  const isoX = a.photo ? W - 188 : W - 100;
+  const isoY = a.photo ? H - 92 : H - 96;
+  const isoR = a.photo ? 31 : 34;
+  if (a.photo) photoFrame(page, a.photo, W - 96, H - 50);
+  isoBadge(page, f, s, isoX, isoY, isoR);
+  if (s.isoCertificateNumber) centerText(page, safe(`Cert. No. ${s.isoCertificateNumber}`), isoY - isoR - 12, f.sans, 5.6, MUTED, isoX);
 
   // ---- logo on a sunburst ----
   const ly = H - 66;
@@ -435,7 +501,7 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
   credentialLines(s).forEach((line, k) => fitCenter(page, line, 42 - k * 8.6, f.sans, 6.2, MUTED, cx, maxW + 10, 4.2));
 }
 
-export async function generateSignatureCertificatePdf(cert: CertificateDTO, settings: SiteSettings, verifyUrl: string): Promise<Uint8Array> {
+export async function generateSignatureCertificatePdf(cert: CertificateDTO, settings: SiteSettings, verifyUrl: string, photoUrl?: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const academy = withoutBoutique(settings.academyName);
   doc.setTitle(`Certificate ${cert.certificateId}`);
@@ -443,15 +509,16 @@ export async function generateSignatureCertificatePdf(cert: CertificateDTO, sett
   doc.setSubject(`Certificate of Training — ${cert.courseName}`);
   doc.setCreator(academy);
   const f = await embedFonts(doc);
-  const [logo, stamp, qr, gown, calla] = await Promise.all([
+  const [logo, stamp, qr, gown, calla, photo] = await Promise.all([
     tryEmbedImage(doc, settings.logoUrl || BRAND_LOGO),
     tryEmbedImage(doc, settings.stampUrl),
     qrImage(doc, verifyUrl),
     tryEmbedImage(doc, ART.gown),
     tryEmbedImage(doc, ART.calla),
+    embedStudentPhoto(doc, photoUrl),
   ]);
   const page = doc.addPage([842, 595]);
-  drawSignature(page, cert, settings, f, { logo, stamp, qr, gown: gown ?? undefined, calla: calla ?? undefined }, verifyUrl);
+  drawSignature(page, cert, settings, f, { logo, stamp, qr, gown: gown ?? undefined, calla: calla ?? undefined, photo: photo ?? undefined }, verifyUrl);
   if (cert.status === "Revoked") drawWatermark(page, "REVOKED", f.sansBold);
   return doc.save();
 }

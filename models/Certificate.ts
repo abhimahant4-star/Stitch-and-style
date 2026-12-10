@@ -1,7 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 export const CERTIFICATE_STATUSES = ["Valid", "Revoked"] as const;
-export const CERTIFICATE_TEMPLATES = ["Signature", "Institute", "Classic", "Modern"] as const;
+export const CERTIFICATE_TEMPLATES = ["Signature"] as const;
 export const CERTIFICATE_RELATIONS = ["Son", "Daughter", "Wife"] as const;
 
 const CertificateSchema = new Schema(
@@ -16,7 +16,7 @@ const CertificateSchema = new Schema(
     completionDate: { type: Date, required: true },
     issueDate: { type: Date, required: true },
     grade: { type: String, trim: true, maxlength: 10 },
-    // Printed on the "Institute" certificate (snapshot; filled from the student record when left blank)
+    // Printed on the certificate (snapshot; filled from the student record when left blank)
     relation: { type: String, enum: CERTIFICATE_RELATIONS },
     guardianName: { type: String, trim: true, maxlength: 120 },
     duration: { type: String, trim: true, maxlength: 40 },
