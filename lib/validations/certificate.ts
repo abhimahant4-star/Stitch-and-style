@@ -14,8 +14,8 @@ export const certificateSchema = z
     completionDate: dateString,
     issueDate: dateString,
     grade: z.string().trim().max(10).optional(),
-    // Blank = fill automatically from the student record
-    relation: z.union([z.literal(""), z.enum(certificateRelations)]).optional(),
+    // Printed as "<relation> of Mr. <guardianName>"; a blank name falls back to the student's father
+    relation: z.enum(certificateRelations, { message: "Choose Son, Daughter or Wife" }),
     guardianName: z.string().trim().max(120).optional(),
     duration: z.string().trim().max(40).optional(),
     session: z.string().trim().max(20).optional(),

@@ -59,7 +59,7 @@ export default async function EditCertificatePage({ params }: { params: Promise<
       <CertificateForm
         courseOptions={await getCourseOptions()}
         certificate={cert}
-        initialStudent={s ? { id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId } : null}
+        initialStudent={s ? { id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId, gender: s.gender, fatherName: s.fatherName } : null}
       />
     </>
   );

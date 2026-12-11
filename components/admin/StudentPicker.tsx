@@ -7,7 +7,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import type { Paginated, StudentDTO } from "@/types";
 import { cn } from "@/utils/cn";
 
-export type PickedStudent = Pick<StudentDTO, "id" | "fullName" | "enrollmentNumber" | "courseName" | "studentId">;
+export type PickedStudent = Pick<StudentDTO, "id" | "fullName" | "enrollmentNumber" | "courseName" | "studentId"> & Partial<Pick<StudentDTO, "gender" | "fatherName">>;
 
 /** Searchable student selector backed by the students API. */
 export function StudentPicker({ value, onChange, error }: { value: PickedStudent | null; onChange: (s: PickedStudent | null) => void; error?: string }) {
@@ -82,7 +82,7 @@ export function StudentPicker({ value, onChange, error }: { value: PickedStudent
                   <button
                     type="button"
                     onClick={() => {
-                      onChange({ id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId });
+                      onChange({ id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId, gender: s.gender, fatherName: s.fatherName });
                       setOpen(false);
                     }}
                     className={cn("flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-ivory-100", value?.id === s.id && "bg-burgundy-50")}

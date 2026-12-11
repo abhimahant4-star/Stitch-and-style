@@ -5,7 +5,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { BRAND_LOGO } from "@/lib/constants";
 import type { CertificateDTO, SiteSettings } from "@/types";
-import { certificateWording, withoutBoutique } from "@/utils/format";
+import { certificateWording, guardianForPrint, withoutBoutique } from "@/utils/format";
 import { C, centerText, drawWatermark, fitSize, fmtDate, loadImageBytes, qrImage, safe, tryEmbedImage } from "./shared";
 
 /**
@@ -291,11 +291,12 @@ function inkStamp(page: PDFPage, cx: number, cy: number, f: Fonts) {
 
 /** "Daughter of Mr. GURDIT SINGH" */
 function relationSegs(cert: CertificateDTO, f: Fonts, size: number): Seg[] {
-  if (!cert.guardianName) return [];
+  const guardian = guardianForPrint(cert.guardianName);
+  if (!guardian) return [];
   const rel = cert.relation ?? "Son/Daughter";
   return [
     { t: `${rel} of Mr. `, font: f.bodyItalic, size, color: BODY },
-    { t: cert.guardianName.toUpperCase(), font: f.serifBold, size: size - 1.5, color: INK },
+    { t: guardian.toUpperCase(), font: f.serifBold, size: size - 1.5, color: INK },
   ];
 }
 
@@ -438,11 +439,7 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
   centerText(page, "FASHION DESIGNING INSTITUTE   •   PAONTA SAHIB (H.P.)", H - 145, f.sansBold, 6.8, GOLD_DARK, cx);
 
   centerText(page, "Certificate", H - 196, f.script, 54, GOLD_DARK, cx);
-  centerText(page, certificateWording(cert.template).title, H - 220, f.display, 9.5, INK, cx);
-  for (const dir of [-1, 1]) {
-    page.drawLine({ start: { x: cx + dir * 64, y: H - 216 }, end: { x: cx + dir * 150, y: H - 216 }, thickness: 0.9, color: GOLD });
-    page.drawLine({ start: { x: cx + dir * 64, y: H - 220 }, end: { x: cx + dir * 132, y: H - 220 }, thickness: 0.4, color: GOLD });
-  }
+  const wording = certificateWording(cert.template, cert.courseName);
 
   // ---- statement ----
   let y = H - 250;
@@ -456,9 +453,9 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
     rich(page, rel, y, cx, maxW);
     y -= 21;
   }
-  centerText(page, certificateWording(cert.template).completed, y, f.bodyItalic, 14.5, BODY, cx);
+  centerText(page, wording.completed, y, f.bodyItalic, 14.5, BODY, cx);
   y -= 26;
-  fitCenter(page, cert.courseName, y, f.body, 19, GOLD_DARK, cx, maxW + 20, 11);
+  fitCenter(page, wording.highlight, y, f.body, 19, GOLD_DARK, cx, maxW + 20, 11);
   y -= 24;
   const tail = tailSegs(cert, f, 14.5);
   if (tail.length) {

@@ -36,10 +36,29 @@ export function withoutBoutique(text: string) {
 }
 
 /** The words that differ between the course/training certificate and the internship certificate. */
-export function certificateWording(template?: string) {
+/** "Son" for male students, "Daughter" for female; undefined when the gender is not recorded. */
+export function relationForGender(gender?: string): "Son" | "Daughter" | undefined {
+  return gender === "Male" ? "Son" : gender === "Female" ? "Daughter" : undefined;
+}
+
+/** The certificate prints "of Mr. <name>", so drop a title typed into the name (Sh., Shri, Mr., S/O …). */
+export function guardianForPrint(name?: string) {
+  return (name ?? "")
+    .trim()
+    .replace(/^((mr|sh|shri|sri|late|s\/o|d\/o|w\/o)\.?\s+|(mr|sh)\.\s*)+/i, "")
+    .trim();
+}
+
+/**
+ * Wording of the certificate statement, as the client approved it:
+ *   course/training — "has successfully completed the" / <course name>
+ *   internship      — "has successfully completed an" / "internship"
+ * No sub-title under "Certificate" for either type.
+ */
+export function certificateWording(template?: string, courseName = "") {
   return template === "Internship"
-    ? { title: "OF INTERNSHIP", completed: "has successfully completed the internship in", subject: "Certificate of Internship" }
-    : { title: "OF COMPLETION", completed: "has successfully completed the training in", subject: "Certificate of Training" };
+    ? { completed: "has successfully completed an", highlight: "internship", subject: "Certificate of Internship" }
+    : { completed: "has successfully completed the", highlight: courseName, subject: "Certificate of Training" };
 }
 
 /** One-line list of the institute's credentials (ISO, Udyam, GSTIN) for footers and documents. */

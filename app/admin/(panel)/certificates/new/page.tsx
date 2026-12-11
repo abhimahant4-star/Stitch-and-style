@@ -13,7 +13,7 @@ export default async function NewCertificatePage({ searchParams }: { searchParam
   return (
     <>
       <PageHeader title="Create certificate" description="A unique Certificate ID and verification QR code are generated automatically." back={{ href: "/admin/certificates", label: "All certificates" }} />
-      <CertificateForm courseOptions={await getCourseOptions()} initialStudent={s ? { id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId } : null} />
+      <CertificateForm courseOptions={await getCourseOptions()} initialStudent={s ? { id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId, gender: s.gender, fatherName: s.fatherName } : null} />
     </>
   );
 }

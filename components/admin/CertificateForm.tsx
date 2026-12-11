@@ -8,7 +8,7 @@ import { Save } from "lucide-react";
 import { CERTIFICATE_TYPE_LABELS, certificateRelations, certificateSchema, certificateStatuses, certificateTemplates, type CertificateInput } from "@/lib/validations/certificate";
 import { apiFetch } from "@/lib/client-api";
 import type { CertificateDTO } from "@/types";
-import { toDateInput } from "@/utils/format";
+import { guardianForPrint, relationForGender, toDateInput } from "@/utils/format";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Feedback";
@@ -38,16 +38,20 @@ export function CertificateForm({ certificate, initialStudent, courseOptions = [
       completionDate: toDateInput(certificate?.completionDate) || today,
       issueDate: toDateInput(certificate?.issueDate) || today,
       grade: certificate?.grade ?? "",
-      relation: certificate?.relation ?? "",
-      guardianName: certificate?.guardianName ?? "",
+      // A new certificate starts with the picked student's details filled in, so the admin sees what will print
+      relation: ((certificate ? certificate.relation : relationForGender(initialStudent?.gender)) ?? "") as CertificateInput["relation"], // "" = not chosen yet
+      guardianName: certificate ? (certificate.guardianName ?? "") : (initialStudent?.fatherName ?? ""),
       duration: certificate?.duration ?? "",
       session: certificate?.session ?? "",
-      template: certificate?.template ?? "Signature",
+      // Certificates made with a removed design are treated as course / training certificates
+      template: certificate && (certificateTemplates as readonly string[]).includes(certificate.template) ? certificate.template : "Signature",
       status: certificate?.status ?? "Valid",
     },
   });
 
   const internship = watch("template") === "Internship";
+  const relation = watch("relation");
+  const guardian = watch("guardianName");
 
   const onSubmit = async (values: CertificateInput) => {
     setServerError(null);
@@ -83,13 +87,18 @@ export function CertificateForm({ certificate, initialStudent, courseOptions = [
               onChange={(s) => {
                 setPicked(s);
                 field.onChange(s?.id ?? "");
-                if (s) setValue("courseName", s.courseName, { shouldDirty: true });
+                if (s) {
+                  setValue("courseName", s.courseName, { shouldDirty: true });
+                  // Fill the printed relation and father's name from the newly picked student
+                  setValue("relation", (relationForGender(s.gender) ?? "") as CertificateInput["relation"], { shouldDirty: true, shouldValidate: !!errors.relation });
+                  setValue("guardianName", s.fatherName ?? "", { shouldDirty: true });
+                }
               }}
             />
           )}
         />
       </Field>
-      <Field label="Certificate type" htmlFor="template" error={errors.template?.message} required hint="Same design; only the wording changes (“of Completion … the training in” or “of Internship … the internship in”).">
+      <Field label="Certificate type" htmlFor="template" error={errors.template?.message} required hint="Same design. Course: “has successfully completed the <course>”. Internship: “has successfully completed an internship”.">
         <Select id="template" {...register("template")}>
           {certificateTemplates.map((t) => (
             <option key={t} value={t}>
@@ -102,7 +111,7 @@ export function CertificateForm({ certificate, initialStudent, courseOptions = [
         label={internship ? "Internship in" : "Course name"}
         htmlFor="courseName"
         error={errors.courseName?.message}
-        hint={internship ? "e.g. Fashion Designing and Tailoring. Defaults to the student's enrolled course." : "Defaults to the student's enrolled course."}
+        hint={internship ? "For your records and the verification page — the certificate itself just says \"internship\"." : "Defaults to the student's enrolled course."}
       >
         <Controller
           control={control}
@@ -134,17 +143,27 @@ export function CertificateForm({ certificate, initialStudent, courseOptions = [
         <legend className="pt-6 text-sm font-medium text-charcoal-900">Printed details</legend>
         <p className="-mt-3 text-xs text-charcoal-500">Shown on the certificate. Leave blank to fill them in automatically from the student record.</p>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Son / Daughter / Wife of" htmlFor="relation" error={errors.relation?.message}>
-            <Select id="relation" {...register("relation")}>
-              <option value="">Automatic (from gender)</option>
+          <Field label="Son / Daughter / Wife of" htmlFor="relation" error={errors.relation?.message} required>
+            <Select id="relation" aria-invalid={!!errors.relation} {...register("relation")}>
+              <option value="" disabled>
+                Choose…
+              </option>
               {certificateRelations.map((r) => (
-                <option key={r}>{r}</option>
+                <option key={r} value={r}>
+                  {r} of
+                </option>
               ))}
             </Select>
           </Field>
-          <Field label="Father's / husband's name" htmlFor="guardianName" error={errors.guardianName?.message} hint="Blank = father's name from the student record">
-            <Input id="guardianName" maxLength={120} {...register("guardianName")} />
+          <Field label="Father's / husband's name" htmlFor="guardianName" error={errors.guardianName?.message} hint="Without Mr./Sh. — the certificate adds “Mr.” itself.">
+            <Input id="guardianName" maxLength={120} autoComplete="off" {...register("guardianName")} />
           </Field>
+          <p className="rounded-xl bg-ivory-100 px-4 py-3 text-sm text-charcoal-700 sm:col-span-2">
+            Printed as:{" "}
+            <span className="font-serif italic">
+              {relation ? `${relation} of` : "— of"} Mr. <strong className="not-italic">{(guardianForPrint(guardian) || picked?.fatherName || "…").toUpperCase()}</strong>
+            </span>
+          </p>
           <Field label="Course duration" htmlFor="duration" error={errors.duration?.message} hint="Blank = student's course duration, e.g. One Year">
             <Input id="duration" maxLength={40} {...register("duration")} />
           </Field>
