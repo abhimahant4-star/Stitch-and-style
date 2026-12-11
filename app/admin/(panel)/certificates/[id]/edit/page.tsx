@@ -7,6 +7,7 @@ import { CertificateForm } from "@/components/admin/CertificateForm";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { getCertificate } from "@/services/certificate.service";
 import { getStudent } from "@/services/student.service";
+import { getCourseOptions } from "@/services/options";
 import { Alert } from "@/components/ui/Feedback";
 import { buttonClasses } from "@/components/ui/Button";
 import { formatDate } from "@/utils/format";
@@ -56,6 +57,7 @@ export default async function EditCertificatePage({ params }: { params: Promise<
         </Alert>
       )}
       <CertificateForm
+        courseOptions={await getCourseOptions()}
         certificate={cert}
         initialStudent={s ? { id: s.id, fullName: s.fullName, enrollmentNumber: s.enrollmentNumber, courseName: s.courseName, studentId: s.studentId } : null}
       />

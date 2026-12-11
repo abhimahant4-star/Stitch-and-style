@@ -5,7 +5,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { BRAND_LOGO } from "@/lib/constants";
 import type { CertificateDTO, SiteSettings } from "@/types";
-import { withoutBoutique } from "@/utils/format";
+import { certificateWording, withoutBoutique } from "@/utils/format";
 import { C, centerText, drawWatermark, fitSize, fmtDate, loadImageBytes, qrImage, safe, tryEmbedImage } from "./shared";
 
 /**
@@ -438,7 +438,7 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
   centerText(page, "FASHION DESIGNING INSTITUTE   •   PAONTA SAHIB (H.P.)", H - 145, f.sansBold, 6.8, GOLD_DARK, cx);
 
   centerText(page, "Certificate", H - 196, f.script, 54, GOLD_DARK, cx);
-  centerText(page, "OF COMPLETION", H - 220, f.display, 9.5, INK, cx);
+  centerText(page, certificateWording(cert.template).title, H - 220, f.display, 9.5, INK, cx);
   for (const dir of [-1, 1]) {
     page.drawLine({ start: { x: cx + dir * 64, y: H - 216 }, end: { x: cx + dir * 150, y: H - 216 }, thickness: 0.9, color: GOLD });
     page.drawLine({ start: { x: cx + dir * 64, y: H - 220 }, end: { x: cx + dir * 132, y: H - 220 }, thickness: 0.4, color: GOLD });
@@ -456,7 +456,7 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
     rich(page, rel, y, cx, maxW);
     y -= 21;
   }
-  centerText(page, "has successfully completed the training in", y, f.bodyItalic, 14.5, BODY, cx);
+  centerText(page, certificateWording(cert.template).completed, y, f.bodyItalic, 14.5, BODY, cx);
   y -= 26;
   fitCenter(page, cert.courseName, y, f.body, 19, GOLD_DARK, cx, maxW + 20, 11);
   y -= 24;
@@ -506,7 +506,7 @@ export async function generateSignatureCertificatePdf(cert: CertificateDTO, sett
   const academy = withoutBoutique(settings.academyName);
   doc.setTitle(`Certificate ${cert.certificateId}`);
   doc.setAuthor(academy);
-  doc.setSubject(`Certificate of Training — ${cert.courseName}`);
+  doc.setSubject(`${certificateWording(cert.template).subject} — ${cert.courseName}`);
   doc.setCreator(academy);
   const f = await embedFonts(doc);
   const [logo, stamp, qr, gown, calla, photo] = await Promise.all([

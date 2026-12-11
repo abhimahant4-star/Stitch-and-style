@@ -14,6 +14,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Feedback";
 import { useToast } from "@/components/ui/Toast";
 import { ImageUpload } from "./ImageUpload";
+import { CourseSelect } from "./CourseSelect";
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -123,12 +124,13 @@ export function StudentForm({ student, courseOptions }: { student?: StudentDTO; 
 
       <Section title="Admission" description="Course, roll number and admission details.">
         <Field label="Course name" htmlFor="courseName" error={err("courseName")} required className="sm:col-span-2">
-          <Input id="courseName" list="course-options" aria-invalid={!!errors.courseName} {...register("courseName")} />
-          <datalist id="course-options">
-            {courseOptions.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
+          <Controller
+            control={control}
+            name="courseName"
+            render={({ field }) => (
+              <CourseSelect id="courseName" value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} options={courseOptions} invalid={!!errors.courseName} />
+            )}
+          />
         </Field>
         <Field
           label="Roll number"

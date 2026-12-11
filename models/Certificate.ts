@@ -1,7 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 export const CERTIFICATE_STATUSES = ["Valid", "Revoked"] as const;
-export const CERTIFICATE_TEMPLATES = ["Signature"] as const;
+export const CERTIFICATE_TEMPLATES = ["Signature", "Internship"] as const;
 export const CERTIFICATE_RELATIONS = ["Son", "Daughter", "Wife"] as const;
 
 const CertificateSchema = new Schema(

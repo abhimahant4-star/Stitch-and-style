@@ -35,6 +35,13 @@ export function withoutBoutique(text: string) {
   return text.replace(/\s+(?:and|&)\s+Boutique\b/gi, "").trim() || text;
 }
 
+/** The words that differ between the course/training certificate and the internship certificate. */
+export function certificateWording(template?: string) {
+  return template === "Internship"
+    ? { title: "OF INTERNSHIP", completed: "has successfully completed the internship in", subject: "Certificate of Internship" }
+    : { title: "OF COMPLETION", completed: "has successfully completed the training in", subject: "Certificate of Training" };
+}
+
 /** One-line list of the institute's credentials (ISO, Udyam, GSTIN) for footers and documents. */
 export function credentialsLine(s: { isoStandard?: string; isoCertificateNumber?: string; udyamNumber?: string; societyRegNumber?: string; gstin?: string }, sep = "  •  ") {
   return [

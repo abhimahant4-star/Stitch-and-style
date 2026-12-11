@@ -1,6 +1,6 @@
 import type { PublicCertificate } from "@/types";
 import { BRAND_LOGO } from "@/lib/constants";
-import { formatDate, withoutBoutique } from "@/utils/format";
+import { certificateWording, formatDate, withoutBoutique } from "@/utils/format";
 import type { CertCredentials } from "./CertificatePreview";
 import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/cinzel/latin-700.css";
@@ -61,6 +61,7 @@ function scallop(cx: number, cy: number, r: number) {
 
 export function SignaturePreview({ cert, academyName, creds }: { cert: PublicCertificate; academyName: string; creds: CertCredentials }) {
   const academy = withoutBoutique(academyName);
+  const wording = certificateWording(cert.template);
   const cx = 421;
   const maxW = 352;
   const date = formatDate(cert.issueDate, { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
@@ -161,7 +162,7 @@ export function SignaturePreview({ cert, academyName, creds }: { cert: PublicCer
         <text x={cx} y="128" textAnchor="middle" fontSize={fit(academy, 23, 470, 0.86, 14)} fontWeight="bold" fill={INK} style={CINZEL}>{academy.toUpperCase()}</text>
         <text x={cx} y="150" textAnchor="middle" fontSize="6.8" fontWeight="bold" fill={GOLD_DARK} style={SANS}>FASHION DESIGNING INSTITUTE   •   PAONTA SAHIB (H.P.)</text>
         <text x={cx} y="196" textAnchor="middle" fontSize="54" fill={GOLD_DARK} style={SCRIPT}>Certificate</text>
-        <text x={cx} y="220" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill={INK} style={CINZEL}>OF COMPLETION</text>
+        <text x={cx} y="220" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill={INK} style={CINZEL}>{wording.title}</text>
         <g stroke={GOLD}>
           <line x1={cx - 150} x2={cx - 64} y1="216" y2="216" strokeWidth="0.9" />
           <line x1={cx + 64} x2={cx + 150} y1="216" y2="216" strokeWidth="0.9" />
@@ -179,7 +180,7 @@ export function SignaturePreview({ cert, academyName, creds }: { cert: PublicCer
               {rel} of Mr. <tspan fontStyle="normal" fontWeight="bold" fontSize="13" fill={INK} style={{ fontFamily: "Times New Roman, serif" }}>{cert.guardianMasked}</tspan>
             </text>
           )}
-          <text x={cx} y={yDone} fontSize="14.5" fontStyle="italic" fill={BODY}>has successfully completed the training in</text>
+          <text x={cx} y={yDone} fontSize="14.5" fontStyle="italic" fill={BODY}>{wording.completed}</text>
           <text x={cx} y={yCourse} fontSize={fit(cert.courseName, 19, maxW + 20, 0.44, 11)} fill={GOLD_DARK}>{cert.courseName}</text>
           {(cert.duration || cert.session) && (
             <text x={cx} y={yTail1} fontSize="14.5" fontStyle="italic" fill={BODY}>

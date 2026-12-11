@@ -41,15 +41,19 @@ async function buildFromStudent(input: CertificateInput) {
   };
 }
 
-async function assertNoDuplicate(studentRef: Types.ObjectId, courseName: string, excludeId?: string) {
+/** One certificate per student, course and type (a student can have both a course and an internship certificate). */
+async function assertNoDuplicate(studentRef: Types.ObjectId, courseName: string, template: CertificateInput["template"], excludeId?: string) {
   const dup = await Certificate.findOne({
     student: studentRef,
     courseName: new RegExp(`^${escapeRegex(courseName)}$`, "i"),
+    // older records saved before the Internship type count as course certificates
+    template: template === "Internship" ? "Internship" : { $ne: "Internship" },
   })
     .select("_id certificateId")
     .lean();
   if (dup && String(dup._id) !== excludeId) {
-    throw new ApiError(409, `A certificate (${dup.certificateId}) already exists for this student and course.`);
+    const what = template === "Internship" ? "internship" : "course";
+    throw new ApiError(409, `A ${what} certificate (${dup.certificateId}) already exists for this student and ${what}.`);
   }
 }
 
@@ -92,7 +96,7 @@ export async function getCertificateByCode(certificateId: string): Promise<Certi
 export async function createCertificate(input: CertificateInput): Promise<CertificateDTO> {
   await connectDB();
   const data = await buildFromStudent(input);
-  await assertNoDuplicate(data.student, data.courseName);
+  await assertNoDuplicate(data.student, data.courseName, data.template);
 
   // Retry on the (very unlikely) event of a random ID collision
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -117,7 +121,7 @@ export async function updateCertificate(id: string, input: CertificateInput): Pr
   const existing = await Certificate.findById(id).lean();
   if (!existing) throw new ApiError(404, "Certificate not found");
   const data = await buildFromStudent(input);
-  await assertNoDuplicate(data.student, data.courseName, id);
+  await assertNoDuplicate(data.student, data.courseName, data.template, id);
 
   const statusChanged = existing.status !== data.status;
   const { grade, ...rest } = data;

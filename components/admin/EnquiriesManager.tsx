@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select, Textarea } from "@/components/ui/Form";
 import { WhatsAppIcon } from "@/components/ui/SocialIcons";
 import { useToast } from "@/components/ui/Toast";
-import { ListToolbar, TableWrap, td, th } from "./ListToolbar";
+import { ListToolbar, MobileCard, MobileList, TableWrap, mobileAction, td, th } from "./ListToolbar";
 
 const STATUSES: EnquiryStatus[] = ["New", "Contacted", "Converted", "Closed"];
 
@@ -136,6 +136,40 @@ export function EnquiriesManager() {
                 </tbody>
               </table>
             </TableWrap>
+            <MobileList>
+              {list.data.items.map((e) => (
+                <MobileCard
+                  key={e.id}
+                  highlight={e.status === "New"}
+                  title={
+                    <button onClick={() => open(e)} className="text-left hover:text-burgundy-700">
+                      {e.subject}
+                    </button>
+                  }
+                  subtitle={`${e.name} · ${formatDate(e.createdAt)}`}
+                  rows={[
+                    ["Phone", <a key="p" href={`tel:${e.phone}`} className="text-burgundy-700">{e.phone}</a>],
+                    ["Email", <a key="m" href={`mailto:${e.email}`} className="break-all text-burgundy-700">{e.email}</a>],
+                    ["Message", <span key="msg" className="line-clamp-2">{e.message}</span>],
+                  ]}
+                  actions={
+                    <>
+                      <Select value={e.status} onChange={(ev) => quickStatus(e, ev.target.value as EnquiryStatus)} className="h-11 w-40 py-1 text-sm" aria-label="Change status">
+                        {STATUSES.map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </Select>
+                      <button onClick={() => open(e)} className={mobileAction}>
+                        <Eye className="size-4" /> View
+                      </button>
+                      <button onClick={() => setToDelete(e)} className={`${mobileAction} ml-auto text-red-700 hover:bg-red-50`} aria-label="Delete">
+                        <Trash2 className="size-4" />
+                      </button>
+                    </>
+                  }
+                />
+              ))}
+            </MobileList>
             <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.total} pageSize={list.data.pageSize} onChange={list.setPage} />
           </div>
         )

@@ -31,7 +31,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               ["/contact", "Contact"],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="text-ivory-200/75 transition hover:text-gold-300">
+                <Link href={href} className="inline-block py-1 text-ivory-200/75 transition hover:text-gold-300">
                   {label}
                 </Link>
               </li>
@@ -48,7 +48,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               ["/contact", "Admissions"],
             ].map(([href, label]) => (
               <li key={label}>
-                <Link href={href} className="text-ivory-200/75 transition hover:text-gold-300">
+                <Link href={href} className="inline-block py-1 text-ivory-200/75 transition hover:text-gold-300">
                   {label}
                 </Link>
               </li>
@@ -68,7 +68,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             {settings.phone && (
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" />
-                <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="hover:text-gold-300">
+                <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="inline-block py-1 hover:text-gold-300">
                   {settings.phone}
                 </a>
               </li>
@@ -76,7 +76,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             {settings.altPhone && (
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" />
-                <a href={`tel:${settings.altPhone.replace(/\s/g, "")}`} className="hover:text-gold-300">
+                <a href={`tel:${settings.altPhone.replace(/\s/g, "")}`} className="inline-block py-1 hover:text-gold-300">
                   {settings.altPhone}
                 </a>
               </li>
@@ -84,7 +84,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             {settings.email && (
               <li className="flex gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" />
-                <a href={`mailto:${settings.email}`} className="hover:text-gold-300">
+                <a href={`mailto:${settings.email}`} className="inline-block py-1 hover:text-gold-300">
                   {settings.email}
                 </a>
               </li>
@@ -104,7 +104,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <div className="flex flex-col items-center gap-1.5 sm:items-end">
             <p className="font-serif text-sm italic text-gold-300/70">Crafted with needle, thread &amp; intention.</p>
             {/* Opens the admin panel in a new tab so the website stays open */}
-            <a href="/admin/login" target="_blank" rel="noopener noreferrer nofollow" className="text-ivory-200/40 transition hover:text-gold-300">
+            <a href="/admin/login" target="_blank" rel="noopener noreferrer nofollow" className="inline-block py-2 text-ivory-200/40 transition hover:text-gold-300">
               Admin
             </a>
           </div>

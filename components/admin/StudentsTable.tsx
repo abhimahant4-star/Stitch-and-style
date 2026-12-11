@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { ButtonLink } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { ListToolbar, TableWrap, td, th } from "./ListToolbar";
+import { ListToolbar, MobileCard, MobileList, TableWrap, mobileAction, td, th } from "./ListToolbar";
 
 export function StudentsTable() {
   const list = useAdminList<StudentDTO>("/api/admin/students");
@@ -119,6 +119,46 @@ export function StudentsTable() {
                 </tbody>
               </table>
             </TableWrap>
+            <MobileList>
+              {list.data.items.map((s) => (
+                <MobileCard
+                  key={s.id}
+                  title={
+                    <Link href={`/admin/students/${s.id}`} className="flex items-center gap-3">
+                      {s.photoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={s.photoUrl} alt="" className="size-10 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-burgundy-100 text-xs font-medium text-burgundy-800">{initials(s.fullName)}</span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate">{s.fullName}</span>
+                        <span className="block font-mono text-xs font-normal text-charcoal-500">{s.enrollmentNumber}</span>
+                      </span>
+                    </Link>
+                  }
+                  badge={<Badge>{s.status}</Badge>}
+                  rows={[
+                    ["Course", s.courseName],
+                    ["Phone", <a key="p" href={`tel:${s.phone}`} className="text-burgundy-700">{s.phone}</a>],
+                    ["Admission", formatDate(s.admissionDate)],
+                  ]}
+                  actions={
+                    <>
+                      <Link href={`/admin/students/${s.id}`} className={mobileAction}>
+                        <Eye className="size-4" /> View
+                      </Link>
+                      <Link href={`/admin/students/${s.id}/edit`} className={mobileAction}>
+                        <Pencil className="size-4" /> Edit
+                      </Link>
+                      <button onClick={() => setToDelete(s)} className={`${mobileAction} ml-auto text-red-700 hover:bg-red-50`} aria-label={`Delete ${s.fullName}`}>
+                        <Trash2 className="size-4" />
+                      </button>
+                    </>
+                  }
+                />
+              ))}
+            </MobileList>
             <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.total} pageSize={list.data.pageSize} onChange={list.setPage} />
           </div>
         )

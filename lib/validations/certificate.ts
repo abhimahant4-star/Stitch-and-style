@@ -2,7 +2,9 @@ import { z } from "zod";
 import { dateString, objectId } from "./common";
 
 export const certificateStatuses = ["Valid", "Revoked"] as const;
-export const certificateTemplates = ["Signature"] as const;
+export const certificateTemplates = ["Signature", "Internship"] as const;
+/** Admin labels: "Signature" is the course / training certificate. */
+export const CERTIFICATE_TYPE_LABELS: Record<(typeof certificateTemplates)[number], string> = { Signature: "Course / Training", Internship: "Internship" };
 export const certificateRelations = ["Son", "Daughter", "Wife"] as const;
 
 export const certificateSchema = z

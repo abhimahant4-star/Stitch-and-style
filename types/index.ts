@@ -39,7 +39,7 @@ export type CertificateDTO = {
   duration?: string;
   session?: string;
   status: CertificateStatus;
-  template: "Signature";
+  template: "Signature" | "Internship";
   revokedAt?: string;
   revokedReason?: string;
   createdAt: string;

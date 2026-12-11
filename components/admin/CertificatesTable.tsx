@@ -13,7 +13,7 @@ import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, Textarea } from "@/components/ui/Form";
 import { useToast } from "@/components/ui/Toast";
-import { ListToolbar, TableWrap, td, th } from "./ListToolbar";
+import { ListToolbar, MobileCard, MobileList, TableWrap, mobileAction, td, th } from "./ListToolbar";
 
 const iconBtn = "rounded-lg p-2 text-charcoal-500 hover:bg-ivory-200 hover:text-burgundy-700";
 
@@ -99,7 +99,12 @@ export function CertificatesTable() {
                         </Link>
                         <span className="block font-mono text-xs text-charcoal-500">{c.enrollmentNumber}</span>
                       </td>
-                      <td className={td}>{c.courseName}</td>
+                      <td className={td}>
+                        {c.courseName}
+                        {c.template === "Internship" && (
+                          <span className="ml-2 inline-block rounded-full bg-gold-100 px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wider text-gold-700">Internship</span>
+                        )}
+                      </td>
                       <td className={`${td} whitespace-nowrap`}>{formatDate(c.completionDate)}</td>
                       <td className={`${td} whitespace-nowrap`}>{formatDate(c.issueDate)}</td>
                       <td className={td}>
@@ -135,6 +140,51 @@ export function CertificatesTable() {
                 </tbody>
               </table>
             </TableWrap>
+            <MobileList>
+              {list.data.items.map((c) => (
+                <MobileCard
+                  key={c.id}
+                  title={
+                    <Link href={`/admin/students/${c.student}`} className="hover:text-burgundy-700">
+                      {c.studentName}
+                    </Link>
+                  }
+                  subtitle={<span className="font-mono">{c.certificateId}</span>}
+                  badge={<Badge>{c.status}</Badge>}
+                  rows={[
+                    [c.template === "Internship" ? "Internship" : "Course", c.courseName],
+                    ["Roll No.", <span key="r" className="font-mono text-xs">{c.enrollmentNumber}</span>],
+                    ["Completed", formatDate(c.completionDate)],
+                    ["Issued", formatDate(c.issueDate)],
+                  ]}
+                  actions={
+                    <>
+                      <a href={`/api/admin/certificates/${c.id}/pdf`} className={mobileAction}>
+                        <Download className="size-4" /> PDF
+                      </a>
+                      <Link href={`/admin/certificates/${c.id}/edit`} className={mobileAction}>
+                        <Pencil className="size-4" /> Edit
+                      </Link>
+                      <a href={`/certificate?id=${c.certificateId}`} target="_blank" rel="noreferrer" className={mobileAction} aria-label="Open verification page">
+                        <ExternalLink className="size-4" />
+                      </a>
+                      {c.status === "Valid" ? (
+                        <button onClick={() => setToRevoke(c)} className={`${mobileAction} hover:bg-amber-50 hover:text-amber-700`} aria-label="Revoke">
+                          <ShieldOff className="size-4" />
+                        </button>
+                      ) : (
+                        <button onClick={() => setStatus(c, "Valid")} disabled={busy} className={`${mobileAction} hover:bg-emerald-50 hover:text-emerald-700`} aria-label="Restore">
+                          <RotateCcw className="size-4" />
+                        </button>
+                      )}
+                      <button onClick={() => setToDelete(c)} className={`${mobileAction} ml-auto text-red-700 hover:bg-red-50`} aria-label="Delete">
+                        <Trash2 className="size-4" />
+                      </button>
+                    </>
+                  }
+                />
+              ))}
+            </MobileList>
             <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.total} pageSize={list.data.pageSize} onChange={list.setPage} />
           </div>
         )

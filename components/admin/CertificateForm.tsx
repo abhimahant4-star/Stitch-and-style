@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
-import { certificateRelations, certificateSchema, certificateStatuses, type CertificateInput } from "@/lib/validations/certificate";
+import { CERTIFICATE_TYPE_LABELS, certificateRelations, certificateSchema, certificateStatuses, certificateTemplates, type CertificateInput } from "@/lib/validations/certificate";
 import { apiFetch } from "@/lib/client-api";
 import type { CertificateDTO } from "@/types";
 import { toDateInput } from "@/utils/format";
@@ -14,8 +14,9 @@ import { Field, Input, Select } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Feedback";
 import { useToast } from "@/components/ui/Toast";
 import { StudentPicker, type PickedStudent } from "./StudentPicker";
+import { CourseSelect } from "./CourseSelect";
 
-export function CertificateForm({ certificate, initialStudent }: { certificate?: CertificateDTO; initialStudent?: PickedStudent | null }) {
+export function CertificateForm({ certificate, initialStudent, courseOptions = [] }: { certificate?: CertificateDTO; initialStudent?: PickedStudent | null; courseOptions?: string[] }) {
   const router = useRouter();
   const toast = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -27,6 +28,7 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
     handleSubmit,
     control,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<CertificateInput>({
     resolver: zodResolver(certificateSchema),
@@ -44,6 +46,8 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
       status: certificate?.status ?? "Valid",
     },
   });
+
+  const internship = watch("template") === "Internship";
 
   const onSubmit = async (values: CertificateInput) => {
     setServerError(null);
@@ -85,8 +89,28 @@ export function CertificateForm({ certificate, initialStudent }: { certificate?:
           )}
         />
       </Field>
-      <Field label="Course name" htmlFor="courseName" error={errors.courseName?.message} hint="Defaults to the student's enrolled course.">
-        <Input id="courseName" {...register("courseName")} />
+      <Field label="Certificate type" htmlFor="template" error={errors.template?.message} required hint="Same design; only the wording changes (“of Completion … the training in” or “of Internship … the internship in”).">
+        <Select id="template" {...register("template")}>
+          {certificateTemplates.map((t) => (
+            <option key={t} value={t}>
+              {CERTIFICATE_TYPE_LABELS[t]}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field
+        label={internship ? "Internship in" : "Course name"}
+        htmlFor="courseName"
+        error={errors.courseName?.message}
+        hint={internship ? "e.g. Fashion Designing and Tailoring. Defaults to the student's enrolled course." : "Defaults to the student's enrolled course."}
+      >
+        <Controller
+          control={control}
+          name="courseName"
+          render={({ field }) => (
+            <CourseSelect id="courseName" value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} options={courseOptions} invalid={!!errors.courseName} />
+          )}
+        />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Completion date" htmlFor="completionDate" error={errors.completionDate?.message} required>

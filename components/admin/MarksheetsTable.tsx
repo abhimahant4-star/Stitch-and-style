@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { ButtonLink } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { ListToolbar, TableWrap, td, th } from "./ListToolbar";
+import { ListToolbar, MobileCard, MobileList, TableWrap, mobileAction, td, th } from "./ListToolbar";
 
 const iconBtn = "rounded-lg p-2 text-charcoal-500 hover:bg-ivory-200 hover:text-burgundy-700";
 
@@ -114,6 +114,41 @@ export function MarksheetsTable() {
                 </tbody>
               </table>
             </TableWrap>
+            <MobileList>
+              {list.data.items.map((m) => (
+                <MobileCard
+                  key={m.id}
+                  title={
+                    <Link href={`/admin/students/${m.student}`} className="hover:text-burgundy-700">
+                      {m.studentName}
+                    </Link>
+                  }
+                  subtitle={<span className="font-mono">{m.marksheetId}</span>}
+                  badge={<Badge>{m.result}</Badge>}
+                  rows={[
+                    ["Exam", <span key="e">{m.examinationName} <span className="text-xs text-charcoal-500">· {formatDate(m.examinationDate)}</span></span>],
+                    ["Marks", `${m.totalObtainedMarks}/${m.totalMaxMarks} (${m.percentage.toFixed(2)}%)`],
+                    ["Grade", <span key="g" className="font-semibold">{m.grade}</span>],
+                  ]}
+                  actions={
+                    <>
+                      <Link href={`/admin/marksheets/${m.id}`} className={mobileAction}>
+                        <Eye className="size-4" /> View
+                      </Link>
+                      <a href={`/api/admin/marksheets/${m.id}/pdf`} className={mobileAction}>
+                        <Download className="size-4" /> PDF
+                      </a>
+                      <Link href={`/admin/marksheets/${m.id}/edit`} className={mobileAction}>
+                        <Pencil className="size-4" /> Edit
+                      </Link>
+                      <button onClick={() => setToDelete(m)} className={`${mobileAction} ml-auto text-red-700 hover:bg-red-50`} aria-label="Delete">
+                        <Trash2 className="size-4" />
+                      </button>
+                    </>
+                  }
+                />
+              ))}
+            </MobileList>
             <Pagination page={list.data.page} totalPages={list.data.totalPages} total={list.data.total} pageSize={list.data.pageSize} onChange={list.setPage} />
           </div>
         )
