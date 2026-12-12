@@ -1,5 +1,5 @@
 import "server-only";
-import { PDFDocument, PDFFont, PDFImage, PDFPage, radians, rgb, type RGB } from "pdf-lib";
+import { PDFDocument, PDFFont, PDFImage, PDFPage, degrees, radians, rgb, type RGB } from "pdf-lib";
 import QRCode from "qrcode";
 import { readFile } from "node:fs/promises";
 import { loadDbImage } from "@/lib/media-store";
@@ -105,21 +105,43 @@ export function drawLogo(page: PDFPage, logo: PDFImage | null, cx: number, cy: n
   page.drawImage(logo, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
 }
 
-/** Draws the uploaded academy stamp if there is one, otherwise a printed "official seal" ring. */
-export function drawSeal(page: PDFPage, cx: number, cy: number, font: PDFFont, small: PDFFont, stamp?: PDFImage | null) {
-  if (stamp) {
-    const box = 84;
-    const scale = Math.min(box / stamp.width, box / stamp.height);
-    const w = stamp.width * scale;
-    const h = stamp.height * scale;
-    page.drawImage(stamp, { x: cx - w / 2, y: cy - h / 2, width: w, height: h, opacity: 0.92 });
-    return;
+const SEAL_INK = rgb(0.16, 0.3, 0.66);
+
+/** Round blue ink stamp with the academy name around the edge (used when no stamp image is uploaded). */
+export function inkStamp(page: PDFPage, cx: number, cy: number, sansBold: PDFFont, serifBold: PDFFont) {
+  const r = 38;
+  page.drawCircle({ x: cx, y: cy, size: r, borderColor: SEAL_INK, borderWidth: 2.6, borderOpacity: 0.82, opacity: 0 });
+  page.drawCircle({ x: cx, y: cy, size: r - 14, borderColor: SEAL_INK, borderWidth: 1.2, borderOpacity: 0.82, opacity: 0 });
+  const text = "STITCH & STYLE * PAONTA SAHIB * ";
+  const size = 7.4;
+  const radius = r - 9.8;
+  const total = sansBold.widthOfTextAtSize(text, size) * 1.02;
+  let angle = Math.PI / 2 + Math.min(total / radius, Math.PI * 2) / 2;
+  for (const ch of text) {
+    const w = sansBold.widthOfTextAtSize(ch, size);
+    const a = angle - w / 2 / radius;
+    page.drawText(ch, {
+      x: cx + Math.cos(a) * radius - (Math.sin(a) * w) / 2,
+      y: cy + Math.sin(a) * radius + (Math.cos(a) * w) / 2,
+      size,
+      font: sansBold,
+      color: SEAL_INK,
+      opacity: 0.82,
+      rotate: degrees((a * 180) / Math.PI - 90),
+    });
+    angle -= (w * 1.02) / radius;
   }
-  page.drawCircle({ x: cx, y: cy, size: 38, borderColor: C.gold, borderWidth: 2 });
-  page.drawCircle({ x: cx, y: cy, size: 32, borderColor: C.gold, borderWidth: 0.6 });
-  centerText(page, "OFFICIAL", cy + 4, small, 7, C.goldDark, cx);
-  centerText(page, "SEAL", cy - 6, small, 7, C.goldDark, cx);
-  void font;
+  centerText(page, "S&S", cy - 6, serifBold, 18, SEAL_INK, cx);
+}
+
+/** Draws the uploaded academy stamp if there is one, otherwise the blue ink stamp. */
+export function drawSeal(page: PDFPage, cx: number, cy: number, serifBold: PDFFont, sansBold: PDFFont, stamp?: PDFImage | null) {
+  if (!stamp) return inkStamp(page, cx, cy, sansBold, serifBold);
+  const box = 84;
+  const scale = Math.min(box / stamp.width, box / stamp.height);
+  const w = stamp.width * scale;
+  const h = stamp.height * scale;
+  page.drawImage(stamp, { x: cx - w / 2, y: cy - h / 2, width: w, height: h, opacity: 0.92 });
 }
 
 export function drawWatermark(page: PDFPage, text: string, font: PDFFont) {

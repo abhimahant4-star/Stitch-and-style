@@ -1,5 +1,5 @@
 import type { PublicMarksheet, SiteSettings } from "@/types";
-import { formatDate } from "@/utils/format";
+import { formatDate, withoutBoutique } from "@/utils/format";
 import { PASS_PERCENTAGE, subjectPassed } from "@/utils/grading";
 import { cn } from "@/utils/cn";
 
@@ -19,7 +19,7 @@ export function MarksheetView({ sheet, settings }: { sheet: PublicMarksheet; set
         <header className="flex flex-col items-center gap-4 bg-ivory-100 px-6 py-6 text-center sm:flex-row sm:text-left">
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-burgundy-700 font-serif text-xl font-semibold italic text-gold-200">S&amp;S</span>
           <div>
-            <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-burgundy-700 sm:text-3xl">{settings.academyName}</h2>
+            <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-burgundy-700 sm:text-3xl">{withoutBoutique(settings.academyName)}</h2>
             {settings.tagline && <p className="font-serif italic text-charcoal-500">{settings.tagline}</p>}
             <p className="mt-1 text-xs text-charcoal-500">{[settings.address, settings.phone, settings.email].filter(Boolean).join("  |  ")}</p>
           </div>
@@ -95,15 +95,35 @@ export function MarksheetView({ sheet, settings }: { sheet: PublicMarksheet; set
             <p className="text-sm">
               <span className="text-charcoal-500">Issue Date:</span> <span className="font-semibold">{formatDate(sheet.issueDate)}</span>
             </p>
-            <div className="grid size-20 place-items-center rounded-full border-2 border-gold-400 text-center text-[0.6rem] font-bold leading-tight text-gold-600">
-              OFFICIAL
-              <br />
-              SEAL
-            </div>
+            <OfficialStamp />
             <div className="w-48 border-t border-charcoal-900 pt-1 text-center text-xs font-semibold">Controller of Examinations</div>
           </div>
         </div>
       </div>
     </article>
+  );
+}
+
+/** The academy's blue ink stamp, matching the one printed on the PDF (inkStamp in services/pdf/shared.ts). */
+function OfficialStamp() {
+  const ink = "#2a4da8";
+  return (
+    <svg viewBox="0 0 80 80" className="size-24 shrink-0" role="img" aria-label="Official seal of Stitch and Style Academy">
+      <defs>
+        <path id="ms-stamp-ring" d="M 11.8 40 a 28.2 28.2 0 1 1 56.4 0 a 28.2 28.2 0 1 1 -56.4 0" />
+      </defs>
+      <g opacity="0.82">
+        <circle cx="40" cy="40" r="38" fill="none" stroke={ink} strokeWidth="2.6" />
+        <circle cx="40" cy="40" r="24" fill="none" stroke={ink} strokeWidth="1.2" />
+        <text fontSize="7.4" fontWeight="bold" fill={ink} style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
+          <textPath href="#ms-stamp-ring" startOffset="0" textLength="174">
+            STITCH &amp; STYLE * PAONTA SAHIB *
+          </textPath>
+        </text>
+        <text x="40" y="46" textAnchor="middle" fontSize="18" fontWeight="bold" fill={ink} style={{ fontFamily: "Times New Roman, serif" }}>
+          S&amp;S
+        </text>
+      </g>
+    </svg>
   );
 }

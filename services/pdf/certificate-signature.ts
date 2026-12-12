@@ -6,7 +6,7 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage, 
 import { BRAND_LOGO } from "@/lib/constants";
 import type { CertificateDTO, SiteSettings } from "@/types";
 import { certificateWording, guardianForPrint, withoutBoutique } from "@/utils/format";
-import { C, centerText, drawWatermark, fitSize, fmtDate, loadImageBytes, qrImage, safe, tryEmbedImage } from "./shared";
+import { C, centerText, drawWatermark, fitSize, fmtDate, loadImageBytes, qrImage, safe, tryEmbedImage, inkStamp } from "./shared";
 
 /**
  * "Signature" certificate (the design the client chose): ivory page with a fine gold frame and
@@ -55,7 +55,6 @@ const INK = rgb(0.1, 0.1, 0.16); // deep navy-black for the headings and name
 const BODY = C.charcoal;
 const MUTED = C.muted;
 const ISO_BLUE = rgb(0.13, 0.3, 0.62);
-const SEAL_INK = rgb(0.16, 0.3, 0.66);
 
 // ---------------------------------------------------------------- fonts
 
@@ -262,33 +261,6 @@ function isoBadge(page: PDFPage, f: Fonts, s: SiteSettings, cx: number, cy: numb
   centerText(page, "CERTIFIED", cy - r * 0.56, f.sansBold, r * 0.15, ISO_BLUE, cx);
 }
 
-/** Round blue ink stamp with the academy name around the edge (used when no stamp image is uploaded). */
-function inkStamp(page: PDFPage, cx: number, cy: number, f: Fonts) {
-  const r = 38;
-  page.drawCircle({ x: cx, y: cy, size: r, borderColor: SEAL_INK, borderWidth: 2.6, borderOpacity: 0.82, opacity: 0 });
-  page.drawCircle({ x: cx, y: cy, size: r - 14, borderColor: SEAL_INK, borderWidth: 1.2, borderOpacity: 0.82, opacity: 0 });
-  const text = "STITCH & STYLE * PAONTA SAHIB * ";
-  const size = 7.4;
-  const radius = r - 9.8;
-  const total = f.sansBold.widthOfTextAtSize(text, size) * 1.02;
-  let angle = Math.PI / 2 + Math.min(total / radius, Math.PI * 2) / 2;
-  for (const ch of text) {
-    const w = f.sansBold.widthOfTextAtSize(ch, size);
-    const a = angle - w / 2 / radius;
-    page.drawText(ch, {
-      x: cx + Math.cos(a) * radius - (Math.sin(a) * w) / 2,
-      y: cy + Math.sin(a) * radius + (Math.cos(a) * w) / 2,
-      size,
-      font: f.sansBold,
-      color: SEAL_INK,
-      opacity: 0.82,
-      rotate: degrees((a * 180) / Math.PI - 90),
-    });
-    angle -= (w * 1.02) / radius;
-  }
-  centerText(page, "S&S", cy - 6, f.serifBold, 18, SEAL_INK, cx);
-}
-
 /** "Daughter of Mr. GURDIT SINGH" */
 function relationSegs(cert: CertificateDTO, f: Fonts, size: number): Seg[] {
   const guardian = guardianForPrint(cert.guardianName);
@@ -481,7 +453,7 @@ function drawSignature(page: PDFPage, cert: CertificateDTO, s: SiteSettings, f: 
     const sc = Math.min(box / a.stamp.width, box / a.stamp.height);
     page.drawImage(a.stamp, { x: sx - (a.stamp.width * sc) / 2, y: sy - (a.stamp.height * sc) / 2, width: a.stamp.width * sc, height: a.stamp.height * sc, opacity: 0.9 });
   } else {
-    inkStamp(page, sx, sy, f);
+    inkStamp(page, sx, sy, f.sansBold, f.serifBold);
   }
 
   // signature
