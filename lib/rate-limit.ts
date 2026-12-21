@@ -28,3 +28,8 @@ export function rateLimit(req: Request, key: string, limit: number, windowMs: nu
     for (const [k, v] of store) if (v.resetAt <= now) store.delete(k);
   }
 }
+
+/** Clears a visitor's counter, e.g. after a successful login, so only failed attempts add up. */
+export function resetRateLimit(req: Request, key: string) {
+  store.delete(`${key}:${getClientIp(req)}`);
+}

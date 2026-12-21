@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { ok, readJson, withErrors, ApiError } from "@/lib/api";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations/auth";
 import { createSessionCookie } from "@/lib/auth";
 import Admin from "@/models/Admin";
@@ -11,7 +11,7 @@ let dummyHash: string | null = null;
 const getDummyHash = () => (dummyHash ??= bcrypt.hashSync("not-a-real-password", 12));
 
 export const POST = withErrors(async (req: Request) => {
-  rateLimit(req, "login", 5, 15 * 60 * 1000); // 5 attempts per 15 minutes per IP
+  rateLimit(req, "login", 10, 60 * 1000); // 10 failed attempts per minute per IP; then a wait of at most a minute
   const { email, password } = loginSchema.parse(await readJson(req));
 
   await connectDB();
@@ -22,5 +22,6 @@ export const POST = withErrors(async (req: Request) => {
   admin.lastLoginAt = new Date();
   await admin.save();
   await createSessionCookie({ sub: String(admin._id), email: admin.email, name: admin.name, role: "admin" });
+  resetRateLimit(req, "login");
   return ok({ name: admin.name, email: admin.email });
 });

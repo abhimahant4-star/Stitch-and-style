@@ -29,8 +29,8 @@ const CertificateSchema = new Schema(
   { timestamps: true },
 );
 
-// One certificate per student per course prevents duplicate issuance
-CertificateSchema.index({ student: 1, courseName: 1 }, { unique: true });
+// One certificate per student, course and type: a course and an internship certificate can coexist
+CertificateSchema.index({ student: 1, courseName: 1, template: 1 }, { unique: true });
 CertificateSchema.index({ studentName: 1 });
 
 export type CertificateDoc = InferSchemaType<typeof CertificateSchema>;
